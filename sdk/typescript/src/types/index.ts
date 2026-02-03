@@ -81,10 +81,10 @@ export interface ProteusClient {
  * Records resource interface
  */
 export interface RecordsResource {
-  create(params: CreateRecordParams): Promise<Record>
-  get(id: string): Promise<Record | null>
-  list(params?: ListRecordsParams): Promise<Record[]>
-  update(id: string, data: Partial<Record['data']>): Promise<Record>
+  create(params: CreateRecordParams): Promise<ProteusRecord>
+  get(id: string): Promise<ProteusRecord | null>
+  list(params?: ListRecordsParams): Promise<ProteusRecord[]>
+  update(id: string, data: Partial<ProteusRecord['data']>): Promise<ProteusRecord>
   delete(id: string): Promise<void>
 }
 
@@ -100,7 +100,10 @@ export interface ListRecordsParams {
   offset?: number
 }
 
-export interface Record {
+/**
+ * A Proteus record - the core data unit in the platform
+ */
+export interface ProteusRecord {
   id: string
   type: string
   data: Record<string, unknown>

@@ -33,7 +33,7 @@ import type { ProteusConfig, ProteusClient } from './types'
  * })
  * ```
  */
-export function createProteus(config: ProteusConfig): ProteusClient {
+export function createProteus(_config: ProteusConfig): ProteusClient {
   // TODO: Implement in 10-PLAN
   throw new Error('Not implemented')
 }
