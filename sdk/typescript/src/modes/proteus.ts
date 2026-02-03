@@ -1,0 +1,227 @@
+import { BaseStorageAdapter } from '../adapters/storage'
+import type {
+  ProteusRecord,
+  CreateRecordParams,
+  ListRecordsParams,
+  User,
+  Session,
+  CreditTransaction,
+  TransactionParams,
+} from '../types'
+import { NetworkError, errorFromResponse } from '../errors'
+
+interface ProteusConfig {
+  moduleId: string
+  apiKey: string
+  kernelUrl?: string
+}
+
+const DEFAULT_KERNEL_URL = 'https://api.proteus-os.com'
+
+// Response types for API calls
+interface TokenResponse {
+  access_token: string
+}
+
+interface RecordsListResponse {
+  records: Record<string, unknown>[]
+}
+
+interface BalanceResponse {
+  balance: number
+}
+
+interface TransactionsResponse {
+  transactions: Record<string, unknown>[]
+}
+
+interface UserResponse {
+  id: string
+  email?: string
+  display_name?: string
+}
+
+/**
+ * Proteus mode adapter
+ * Connects to Proteus Kernel API
+ */
+export class ProteusAdapter extends BaseStorageAdapter {
+  private baseUrl: string
+  private moduleId: string
+  private apiKey: string
+  private accessToken: string | null = null
+
+  constructor(config: ProteusConfig) {
+    super()
+    this.moduleId = config.moduleId
+    this.apiKey = config.apiKey
+    this.baseUrl = config.kernelUrl ?? DEFAULT_KERNEL_URL
+  }
+
+  protected async doInitialize(): Promise<void> {
+    // Exchange API key for access token
+    const response = await this.fetch('/auth/module/token', {
+      method: 'POST',
+      body: JSON.stringify({
+        module_id: this.moduleId,
+        api_key: this.apiKey,
+      }),
+    })
+
+    const data = (await response.json()) as TokenResponse
+    this.accessToken = data.access_token
+    console.log('[Proteus SDK] Proteus mode initialized')
+  }
+
+  protected async doDispose(): Promise<void> {
+    this.accessToken = null
+  }
+
+  private async fetch(
+    path: string,
+    options: RequestInit = {}
+  ): Promise<Response> {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(options.headers as Record<string, string>),
+    }
+
+    if (this.accessToken) {
+      headers['Authorization'] = `Bearer ${this.accessToken}`
+    }
+
+    try {
+      const response = await fetch(`${this.baseUrl}${path}`, {
+        ...options,
+        headers,
+      })
+
+      if (!response.ok) {
+        throw await errorFromResponse(response)
+      }
+
+      return response
+    } catch (error) {
+      if (error instanceof Error && error.name === 'TypeError') {
+        throw NetworkError.fromFetch(error)
+      }
+      throw error
+    }
+  }
+
+  async createRecord(params: CreateRecordParams): Promise<ProteusRecord> {
+    const response = await this.fetch('/v1/records', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: params.type,
+        data: params.data,
+        visibility: params.visibility ?? 'module_only',
+      }),
+    })
+    const data = (await response.json()) as Record<string, unknown>
+    return this.mapToRecord(data)
+  }
+
+  async getRecord(id: string): Promise<ProteusRecord | null> {
+    try {
+      const response = await this.fetch(`/v1/records/${id}`)
+      const data = (await response.json()) as Record<string, unknown>
+      return this.mapToRecord(data)
+    } catch (error) {
+      if ((error as { statusCode?: number }).statusCode === 404) {
+        return null
+      }
+      throw error
+    }
+  }
+
+  async listRecords(params?: ListRecordsParams): Promise<ProteusRecord[]> {
+    const query = new URLSearchParams()
+    if (params?.type) query.set('type', params.type)
+    if (params?.limit) query.set('limit', String(params.limit))
+    if (params?.offset) query.set('offset', String(params.offset))
+
+    const response = await this.fetch(`/v1/records?${query}`)
+    const data = (await response.json()) as RecordsListResponse
+    return (data.records ?? []).map((r) => this.mapToRecord(r))
+  }
+
+  async updateRecord(
+    id: string,
+    data: Partial<ProteusRecord['data']>
+  ): Promise<ProteusRecord> {
+    const response = await this.fetch(`/v1/records/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ data }),
+    })
+    const result = (await response.json()) as Record<string, unknown>
+    return this.mapToRecord(result)
+  }
+
+  async deleteRecord(id: string): Promise<void> {
+    await this.fetch(`/v1/records/${id}`, { method: 'DELETE' })
+  }
+
+  async getUser(): Promise<User | null> {
+    try {
+      const response = await this.fetch('/v1/auth/user')
+      const data = (await response.json()) as UserResponse
+      return {
+        id: data.id,
+        email: data.email,
+        displayName: data.display_name,
+      }
+    } catch {
+      return null
+    }
+  }
+
+  async getSession(): Promise<Session | null> {
+    if (!this.accessToken) return null
+    // Kernel sessions don't expire in the same way
+    return {
+      accessToken: this.accessToken,
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    }
+  }
+
+  async signOut(): Promise<void> {
+    if (this.accessToken) {
+      await this.fetch('/v1/auth/signout', { method: 'POST' })
+      this.accessToken = null
+    }
+  }
+
+  async getBalance(): Promise<number> {
+    const response = await this.fetch('/v1/credits/balance')
+    const data = (await response.json()) as BalanceResponse
+    return data.balance
+  }
+
+  async getTransactions(params?: TransactionParams): Promise<CreditTransaction[]> {
+    const query = new URLSearchParams()
+    if (params?.limit) query.set('limit', String(params.limit))
+    if (params?.offset) query.set('offset', String(params.offset))
+
+    const response = await this.fetch(`/v1/credits/transactions?${query}`)
+    const data = (await response.json()) as TransactionsResponse
+    return (data.transactions ?? []).map((tx) => ({
+      id: tx.id as string,
+      amount: tx.amount as number,
+      type: tx.type as 'credit' | 'debit',
+      description: tx.description as string,
+      createdAt: new Date(tx.created_at as string),
+    }))
+  }
+
+  private mapToRecord(data: Record<string, unknown>): ProteusRecord {
+    return {
+      id: data.id as string,
+      type: data.type as string,
+      data: data.data as Record<string, unknown>,
+      visibility: data.visibility as string,
+      createdAt: new Date(data.created_at as string),
+      updatedAt: new Date(data.updated_at as string),
+    }
+  }
+}

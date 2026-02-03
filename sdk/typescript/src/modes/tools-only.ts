@@ -1,0 +1,148 @@
+import { BaseStorageAdapter } from '../adapters/storage'
+import type {
+  ProteusRecord,
+  CreateRecordParams,
+  ListRecordsParams,
+  User,
+  Session,
+  CreditTransaction,
+  TransactionParams,
+  ToolDefinition,
+} from '../types'
+import { NotSupportedError } from '../errors'
+
+interface ToolsOnlyConfig {
+  moduleId: string
+  apiKey: string
+  toolsManifest: Record<string, ToolDefinition>
+}
+
+/**
+ * Tools-only mode adapter
+ * Own database + expose tools to ProteusBrain
+ * Records operations are not supported - use your own storage
+ */
+export class ToolsOnlyAdapter extends BaseStorageAdapter {
+  private moduleId: string
+  private apiKey: string
+  private toolsManifest: Record<string, ToolDefinition>
+  private registered = false
+
+  constructor(config: ToolsOnlyConfig) {
+    super()
+    this.moduleId = config.moduleId
+    this.apiKey = config.apiKey
+    this.toolsManifest = config.toolsManifest
+  }
+
+  protected async doInitialize(): Promise<void> {
+    // Register tools with ProteusBrain
+    await this.registerTools()
+    console.log('[Proteus SDK] Tools-only mode initialized')
+  }
+
+  protected async doDispose(): Promise<void> {
+    if (this.registered) {
+      await this.unregisterTools()
+    }
+  }
+
+  private async registerTools(): Promise<void> {
+    const manifest = Object.entries(this.toolsManifest).map(
+      ([name, def]) => ({
+        name,
+        description: def.description,
+        parameters: def.parameters,
+      })
+    )
+
+    const response = await fetch('https://api.proteus-os.com/v1/tools/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Module-Id': this.moduleId,
+        'X-Api-Key': this.apiKey,
+      },
+      body: JSON.stringify({ tools: manifest }),
+    })
+
+    if (!response.ok) {
+      throw new Error(`Failed to register tools: ${response.statusText}`)
+    }
+
+    this.registered = true
+    console.log(`[Proteus SDK] Registered ${manifest.length} tools`)
+  }
+
+  private async unregisterTools(): Promise<void> {
+    await fetch('https://api.proteus-os.com/v1/tools/unregister', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Module-Id': this.moduleId,
+        'X-Api-Key': this.apiKey,
+      },
+    })
+    this.registered = false
+  }
+
+  /**
+   * Execute a tool (called by ProteusBrain)
+   */
+  async executeTool(
+    name: string,
+    args: Record<string, unknown>
+  ): Promise<unknown> {
+    const tool = this.toolsManifest[name]
+    if (!tool) {
+      throw new Error(`Tool not found: ${name}`)
+    }
+    return tool.handler(args)
+  }
+
+  // Records are not supported in tools_only mode
+  async createRecord(_params: CreateRecordParams): Promise<ProteusRecord> {
+    throw new NotSupportedError('createRecord', 'tools_only')
+  }
+
+  async getRecord(_id: string): Promise<ProteusRecord | null> {
+    throw new NotSupportedError('getRecord', 'tools_only')
+  }
+
+  async listRecords(_params?: ListRecordsParams): Promise<ProteusRecord[]> {
+    throw new NotSupportedError('listRecords', 'tools_only')
+  }
+
+  async updateRecord(
+    _id: string,
+    _data: Partial<ProteusRecord['data']>
+  ): Promise<ProteusRecord> {
+    throw new NotSupportedError('updateRecord', 'tools_only')
+  }
+
+  async deleteRecord(_id: string): Promise<void> {
+    throw new NotSupportedError('deleteRecord', 'tools_only')
+  }
+
+  // Auth is not managed by SDK in tools_only mode
+  async getUser(): Promise<User | null> {
+    return null
+  }
+
+  async getSession(): Promise<Session | null> {
+    return null
+  }
+
+  async signOut(): Promise<void> {
+    // No-op
+  }
+
+  // Credits are not managed by SDK in tools_only mode
+  async getBalance(): Promise<number> {
+    return 0
+  }
+
+  async getTransactions(_params?: TransactionParams): Promise<CreditTransaction[]> {
+    return []
+  }
+}

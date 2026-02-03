@@ -1,2 +1,4 @@
-// Resource implementations will be added in 11-PLAN
-export {}
+// Resource classes
+export { RecordsResource, RecordsQueryBuilder } from './records'
+export { AuthResource } from './auth'
+export { CreditsResource } from './credits'

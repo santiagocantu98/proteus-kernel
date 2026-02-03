@@ -37,3 +37,36 @@ export interface StorageAdapter {
   initialize(): Promise<void>
   dispose(): Promise<void>
 }
+
+/**
+ * Base class with common functionality
+ */
+export abstract class BaseStorageAdapter implements StorageAdapter {
+  protected initialized = false
+
+  async initialize(): Promise<void> {
+    if (this.initialized) return
+    await this.doInitialize()
+    this.initialized = true
+  }
+
+  async dispose(): Promise<void> {
+    if (!this.initialized) return
+    await this.doDispose()
+    this.initialized = false
+  }
+
+  protected abstract doInitialize(): Promise<void>
+  protected abstract doDispose(): Promise<void>
+
+  abstract createRecord(params: CreateRecordParams): Promise<ProteusRecord>
+  abstract getRecord(id: string): Promise<ProteusRecord | null>
+  abstract listRecords(params?: ListRecordsParams): Promise<ProteusRecord[]>
+  abstract updateRecord(id: string, data: Partial<ProteusRecord['data']>): Promise<ProteusRecord>
+  abstract deleteRecord(id: string): Promise<void>
+  abstract getUser(): Promise<User | null>
+  abstract getSession(): Promise<Session | null>
+  abstract signOut(): Promise<void>
+  abstract getBalance(): Promise<number>
+  abstract getTransactions(params?: TransactionParams): Promise<CreditTransaction[]>
+}

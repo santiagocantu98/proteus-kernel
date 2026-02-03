@@ -1,4 +1,68 @@
-import type { ProteusConfig, ProteusClient } from './types'
+import type { ProteusConfig, ProteusMode } from './types'
+import type { StorageAdapter } from './adapters/storage'
+import { DevAdapter } from './modes/dev'
+import { StandaloneAdapter } from './modes/standalone'
+import { ProteusAdapter } from './modes/proteus'
+import { ToolsOnlyAdapter } from './modes/tools-only'
+import { RecordsResource } from './resources/records'
+import { AuthResource } from './resources/auth'
+import { CreditsResource } from './resources/credits'
+import { ConfigurationError, NotInitializedError } from './errors'
+
+/**
+ * Proteus SDK client instance
+ */
+export class Proteus {
+  private _adapter: StorageAdapter
+  private _initialized = false
+
+  readonly mode: ProteusMode
+  readonly records: RecordsResource
+  readonly auth: AuthResource
+  readonly credits: CreditsResource
+
+  constructor(adapter: StorageAdapter, mode: ProteusMode) {
+    this._adapter = adapter
+    this.mode = mode
+    this.records = new RecordsResource(adapter)
+    this.auth = new AuthResource(adapter)
+    this.credits = new CreditsResource(adapter)
+  }
+
+  /**
+   * Initialize the SDK (required before use)
+   */
+  async initialize(): Promise<void> {
+    if (this._initialized) return
+    await this._adapter.initialize()
+    this._initialized = true
+  }
+
+  /**
+   * Dispose resources
+   */
+  async dispose(): Promise<void> {
+    if (!this._initialized) return
+    await this._adapter.dispose()
+    this._initialized = false
+  }
+
+  /**
+   * Check if SDK is initialized
+   */
+  get isInitialized(): boolean {
+    return this._initialized
+  }
+
+  /**
+   * Throw if not initialized
+   */
+  assertInitialized(): void {
+    if (!this._initialized) {
+      throw new NotInitializedError()
+    }
+  }
+}
 
 /**
  * Create a Proteus SDK client
@@ -7,8 +71,9 @@ import type { ProteusConfig, ProteusClient } from './types'
  * ```typescript
  * import { createProteus } from '@proteus/sdk'
  *
- * // Development mode (local SQLite)
+ * // Development mode (in-memory storage)
  * const proteus = createProteus({ mode: 'dev' })
+ * await proteus.initialize()
  *
  * // Standalone mode (your own Supabase)
  * const proteus = createProteus({
@@ -33,7 +98,70 @@ import type { ProteusConfig, ProteusClient } from './types'
  * })
  * ```
  */
-export function createProteus(_config: ProteusConfig): ProteusClient {
-  // TODO: Implement in 10-PLAN
-  throw new Error('Not implemented')
+export function createProteus(config: ProteusConfig): Proteus {
+  const adapter = createAdapter(config)
+  return new Proteus(adapter, config.mode)
+}
+
+/**
+ * Create the appropriate adapter based on mode
+ */
+function createAdapter(config: ProteusConfig): StorageAdapter {
+  switch (config.mode) {
+    case 'dev':
+      return new DevAdapter({ dbPath: config.dbPath })
+
+    case 'standalone':
+      if (!config.supabaseUrl || !config.supabaseKey) {
+        throw ConfigurationError.missingField(
+          config.supabaseUrl ? 'supabaseKey' : 'supabaseUrl'
+        )
+      }
+      return new StandaloneAdapter({
+        supabaseUrl: config.supabaseUrl,
+        supabaseKey: config.supabaseKey,
+      })
+
+    case 'proteus':
+      if (!config.moduleId || !config.apiKey) {
+        throw ConfigurationError.missingField(
+          config.moduleId ? 'apiKey' : 'moduleId'
+        )
+      }
+      return new ProteusAdapter({
+        moduleId: config.moduleId,
+        apiKey: config.apiKey,
+        kernelUrl: config.kernelUrl,
+      })
+
+    case 'tools_only':
+      if (!config.moduleId || !config.apiKey || !config.toolsManifest) {
+        throw ConfigurationError.missingField(
+          !config.moduleId
+            ? 'moduleId'
+            : !config.apiKey
+              ? 'apiKey'
+              : 'toolsManifest'
+        )
+      }
+      return new ToolsOnlyAdapter({
+        moduleId: config.moduleId,
+        apiKey: config.apiKey,
+        toolsManifest: config.toolsManifest,
+      })
+
+    default:
+      throw new ConfigurationError(
+        `Invalid mode: ${(config as { mode: string }).mode}`
+      )
+  }
+}
+
+/**
+ * Create and initialize a Proteus client in one step
+ */
+export async function createAndInitialize(config: ProteusConfig): Promise<Proteus> {
+  const proteus = createProteus(config)
+  await proteus.initialize()
+  return proteus
 }
