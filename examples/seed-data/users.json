@@ -1,0 +1,14 @@
+[
+  {
+    "id": "dev-user-001",
+    "email": "developer@example.com",
+    "displayName": "Dev User",
+    "credits": 1000
+  },
+  {
+    "id": "dev-user-002",
+    "email": "tester@example.com",
+    "displayName": "Test User",
+    "credits": 500
+  }
+]

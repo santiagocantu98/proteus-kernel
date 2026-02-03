@@ -1,0 +1,26 @@
+[
+  {
+    "id": "rec-001",
+    "type": "interview_session",
+    "userId": "dev-user-001",
+    "data": {
+      "title": "Mock Interview - Frontend",
+      "startedAt": "2024-01-15T10:00:00Z",
+      "messages": [
+        {"role": "user", "content": "Tell me about yourself", "timestamp": "2024-01-15T10:01:00Z"},
+        {"role": "assistant", "content": "I'm a passionate frontend developer...", "timestamp": "2024-01-15T10:01:30Z"}
+      ]
+    },
+    "visibility": "module_only"
+  },
+  {
+    "id": "rec-002",
+    "type": "note",
+    "userId": "dev-user-001",
+    "data": {
+      "title": "Meeting Notes",
+      "content": "Discussed project timeline and milestones."
+    },
+    "visibility": "brain_enabled"
+  }
+]
