@@ -8,7 +8,20 @@ import type {
   CreditTransaction,
   TransactionParams,
 } from '../types'
-import { randomUUID } from 'crypto'
+
+// Browser-compatible UUID generation
+function generateUUID(): string {
+  // Use Web Crypto API (available in modern browsers and Node 19+)
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  // Fallback for older environments
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0
+    const v = c === 'x' ? r : (r & 0x3) | 0x8
+    return v.toString(16)
+  })
+}
 
 interface DevConfig {
   dbPath?: string
@@ -47,7 +60,7 @@ export class DevAdapter extends BaseStorageAdapter {
 
   async createRecord(params: CreateRecordParams): Promise<ProteusRecord> {
     const record: ProteusRecord = {
-      id: randomUUID(),
+      id: generateUUID(),
       type: params.type,
       data: params.data as Record<string, unknown>,
       visibility: params.visibility ?? 'module_only',
@@ -101,7 +114,7 @@ export class DevAdapter extends BaseStorageAdapter {
     // In dev mode, auto-create a mock user
     if (!this.mockUser) {
       this.mockUser = {
-        id: 'dev-user-' + randomUUID().slice(0, 8),
+        id: 'dev-user-' + generateUUID().slice(0, 8),
         email: 'dev@localhost',
         displayName: 'Developer',
       }
@@ -112,7 +125,7 @@ export class DevAdapter extends BaseStorageAdapter {
   async getSession(): Promise<Session | null> {
     if (!this.mockUser) return null
     return {
-      accessToken: 'dev-token-' + randomUUID(),
+      accessToken: 'dev-token-' + generateUUID(),
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24h
     }
   }
