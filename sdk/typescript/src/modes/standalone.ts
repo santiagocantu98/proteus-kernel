@@ -12,6 +12,7 @@ import type {
   RecordUpdate,
   Relationship,
   RelationshipCreate,
+  ModuleCredentials,
 } from '../types'
 import type { ProteusQueryParams } from '../resources/proteus-records'
 import { NotSupportedError } from '../errors'
@@ -151,6 +152,25 @@ export class StandaloneAdapter extends BaseStorageAdapter {
 
   async signOut(): Promise<void> {
     await this.getClient().auth.signOut()
+  }
+
+  /**
+   * Module credential authentication is not supported in standalone mode.
+   * Standalone mode uses Supabase's built-in auth instead.
+   *
+   * @throws {NotSupportedError} Always - use Supabase auth methods instead
+   */
+  async authenticate(_credentials: ModuleCredentials): Promise<Session> {
+    throw new NotSupportedError('authenticate', 'standalone')
+  }
+
+  /**
+   * Check if currently authenticated via Supabase session.
+   */
+  isAuthenticated(): boolean {
+    // Synchronous check - returns false if we can't verify
+    // For async check, use getSession() !== null
+    return false
   }
 
   async getBalance(): Promise<number> {

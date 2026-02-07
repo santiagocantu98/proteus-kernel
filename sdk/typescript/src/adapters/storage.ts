@@ -11,6 +11,7 @@ import type {
   RecordUpdate,
   Relationship,
   RelationshipCreate,
+  ModuleCredentials,
 } from '../types'
 import type { ProteusQueryParams } from '../resources/proteus-records'
 
@@ -57,6 +58,8 @@ export interface StorageAdapter {
   getUser(): Promise<User | null>
   getSession(): Promise<Session | null>
   signOut(): Promise<void>
+  authenticate(credentials: ModuleCredentials): Promise<Session>
+  isAuthenticated(): boolean
 
   // Credits
   getBalance(): Promise<number>
@@ -121,6 +124,8 @@ export abstract class BaseStorageAdapter implements StorageAdapter {
   abstract getUser(): Promise<User | null>
   abstract getSession(): Promise<Session | null>
   abstract signOut(): Promise<void>
+  abstract authenticate(credentials: ModuleCredentials): Promise<Session>
+  abstract isAuthenticated(): boolean
 
   // Credits
   abstract getBalance(): Promise<number>

@@ -13,6 +13,7 @@ import type {
   RecordUpdate,
   Relationship,
   RelationshipCreate,
+  ModuleCredentials,
 } from '../types'
 import type { ProteusQueryParams } from '../resources/proteus-records'
 import { validateModuleId } from '../types/validation'
@@ -155,6 +156,24 @@ export class ToolsOnlyAdapter extends BaseStorageAdapter {
 
   async signOut(): Promise<void> {
     // No-op
+  }
+
+  /**
+   * Module credential authentication is not supported in tools_only mode.
+   * Tools-only mode manages its own auth via the tools registration API.
+   *
+   * @throws {NotSupportedError} Always - tools_only mode uses different auth
+   */
+  async authenticate(_credentials: ModuleCredentials): Promise<Session> {
+    throw new NotSupportedError('authenticate', 'tools_only')
+  }
+
+  /**
+   * Check if currently authenticated.
+   * Tools-only mode doesn't track auth state via this method.
+   */
+  isAuthenticated(): boolean {
+    return false
   }
 
   // Credits are not managed by SDK in tools_only mode

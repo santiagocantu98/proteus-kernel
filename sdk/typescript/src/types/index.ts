@@ -233,6 +233,17 @@ export interface Session {
 }
 
 /**
+ * Module credentials for authentication
+ * Used by modules to authenticate with the Kernel
+ */
+export interface ModuleCredentials {
+  /** Module ID in format 'module:<name>' */
+  moduleId: string;
+  /** API key for the module */
+  apiKey: string;
+}
+
+/**
  * Credits resource interface
  */
 export interface CreditsResource {

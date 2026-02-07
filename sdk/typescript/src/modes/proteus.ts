@@ -12,6 +12,7 @@ import type {
   RecordUpdate,
   Relationship,
   RelationshipCreate,
+  ModuleCredentials,
 } from '../types'
 import type { ProteusQueryParams } from '../resources/proteus-records'
 import { validateModuleId } from '../types/validation'
@@ -210,6 +211,50 @@ export class ProteusAdapter extends BaseStorageAdapter {
       await this.fetch('/v1/auth/signout', { method: 'POST' })
       this.accessToken = null
     }
+  }
+
+  /**
+   * Authenticate with module credentials.
+   * If already initialized (has accessToken), returns existing session.
+   * Otherwise performs token exchange.
+   */
+  async authenticate(credentials: ModuleCredentials): Promise<Session> {
+    // If already authenticated, return existing session
+    if (this.accessToken) {
+      return {
+        accessToken: this.accessToken,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      }
+    }
+
+    // Use provided credentials for token exchange
+    const response = await fetch(`${this.baseUrl}/auth/module/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        module_id: credentials.moduleId,
+        api_key: credentials.apiKey,
+      }),
+    })
+
+    if (!response.ok) {
+      throw await errorFromResponse(response)
+    }
+
+    const data = (await response.json()) as TokenResponse
+    this.accessToken = data.access_token
+
+    return {
+      accessToken: this.accessToken,
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    }
+  }
+
+  /**
+   * Check if currently authenticated.
+   */
+  isAuthenticated(): boolean {
+    return this.accessToken !== null
   }
 
   async getBalance(): Promise<number> {

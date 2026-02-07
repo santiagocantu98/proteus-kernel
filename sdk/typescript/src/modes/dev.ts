@@ -7,7 +7,9 @@ import type {
   Session,
   CreditTransaction,
   TransactionParams,
+  ModuleCredentials,
 } from '../types'
+import { InvalidCredentialsError } from '../errors'
 import type { ProteusRecord, RecordCreate, RecordUpdate } from '../types/record'
 import type { PrimitiveType } from '../types/primitives'
 import type { Relationship, RelationshipCreate } from '../types/relationship'
@@ -47,6 +49,8 @@ export class DevAdapter extends BaseStorageAdapter {
   private mockUser: User | null = null
   private mockCredits = 1000 // Start with free credits for dev
   private _moduleId: string
+  private _authenticated = false
+  private _session: Session | null = null
 
   private dbPath?: string
 
@@ -146,6 +150,9 @@ export class DevAdapter extends BaseStorageAdapter {
   }
 
   async getSession(): Promise<Session | null> {
+    // Return cached session from authenticate() if available
+    if (this._session) return this._session
+    // Fallback for legacy usage: return session if mock user exists
     if (!this.mockUser) return null
     return {
       accessToken: 'dev-token-' + generateUUID(),
@@ -155,6 +162,40 @@ export class DevAdapter extends BaseStorageAdapter {
 
   async signOut(): Promise<void> {
     this.mockUser = null
+    this._authenticated = false
+    this._session = null
+  }
+
+  /**
+   * Authenticate with module credentials.
+   * In dev mode, validates moduleId matches and accepts any apiKey.
+   *
+   * @throws {InvalidCredentialsError} If moduleId doesn't match adapter's moduleId
+   */
+  async authenticate(credentials: ModuleCredentials): Promise<Session> {
+    // Validate moduleId matches
+    if (credentials.moduleId !== this._moduleId) {
+      throw new InvalidCredentialsError(
+        `Invalid module ID: expected '${this._moduleId}', got '${credentials.moduleId}'`,
+        { expectedModuleId: this._moduleId, providedModuleId: credentials.moduleId }
+      )
+    }
+
+    // In dev mode, accept any apiKey
+    this._authenticated = true
+    this._session = {
+      accessToken: 'dev-token-' + generateUUID(),
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24h
+    }
+
+    return this._session
+  }
+
+  /**
+   * Check if currently authenticated.
+   */
+  isAuthenticated(): boolean {
+    return this._authenticated && this._session !== null
   }
 
   async getBalance(): Promise<number> {
