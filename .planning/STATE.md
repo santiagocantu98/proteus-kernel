@@ -31,7 +31,7 @@ Progress: [######....] 50%
 | 02-core-data-operations | 3 | 41 min | 14 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-03 (41 min), 02-02 (5 min), 02-01 (TBD), 01-03 (4 min), 01-02 (5 min)
+- Last 5 plans: 02-03 (41 min), 02-02 (5 min), 02-01 (8 min), 01-03 (4 min), 01-02 (5 min)
 - Trend: Phase 2 taking longer due to more complex TDD patterns
 
 *Updated after each plan completion*
@@ -56,6 +56,8 @@ Recent decisions affecting current work:
 - Nulls sort last in ascending, first in descending (02-02)
 - Module-scoped module_data operations use adapter's moduleId (02-03)
 - NotFoundError for missing records in module_data ops (02-03)
+- Thin resource layer: adapter handles all logic, resource just delegates (02-01)
+- getOrThrow pattern: returns record or throws NotFoundError with context (02-01)
 
 ### Pending Todos
 
