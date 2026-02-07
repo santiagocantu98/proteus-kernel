@@ -37,6 +37,11 @@ export type {
 } from './record';
 
 /**
+ * Re-export relationship types
+ */
+export type { Relationship, RelationshipCreate } from './relationship';
+
+/**
  * Re-export validation utilities
  */
 export {
