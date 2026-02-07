@@ -83,12 +83,24 @@ describe('Proteus Client Integration', () => {
     })
 
     it('should handle auth in dev mode', async () => {
+      // Before authenticate(), no session
+      expect(proteus.auth.isAuthenticated()).toBe(false)
+
+      // Authenticate with module credentials
+      const session = await proteus.auth.authenticate({
+        moduleId: 'module:dev',
+        apiKey: 'test-key',
+      })
+      expect(session).toBeDefined()
+      expect(session.accessToken).toBeTruthy()
+
+      // After authenticate(), session exists
+      expect(proteus.auth.isAuthenticated()).toBe(true)
+
+      // getUser still works (returns mock user in dev mode)
       const user = await proteus.auth.getUser()
       expect(user).not.toBeNull()
       expect(user?.email).toBe('dev@localhost')
-
-      const isAuth = await proteus.auth.isAuthenticated()
-      expect(isAuth).toBe(true)
     })
 
     it('should have mock credits in dev mode', async () => {

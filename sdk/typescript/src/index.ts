@@ -34,6 +34,7 @@ export type {
   ListRecordsParams,
   User,
   Session,
+  ModuleCredentials,
   CreditTransaction,
   TransactionParams,
   ToolDefinition,
