@@ -1,13 +1,16 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { DevAdapter } from '../../src/modes/dev'
+import { ProteusRecordsResource } from '../../src/resources/proteus-records'
 import type { ProteusRecord } from '../../src/types/record'
 
 describe('ProteusRecordsResource query operations', () => {
   let adapter: DevAdapter
+  let resource: ProteusRecordsResource
 
   beforeEach(async () => {
     adapter = new DevAdapter()
     await adapter.initialize()
+    resource = new ProteusRecordsResource(adapter)
   })
 
   afterEach(async () => {
@@ -325,6 +328,160 @@ describe('ProteusRecordsResource query operations', () => {
 
       expect(records).toHaveLength(5)
       expect((records[0].data as { index: number }).index).toBe(2)
+    })
+  })
+
+  describe('ProteusRecordsResource.list()', () => {
+    beforeEach(async () => {
+      // Create test data using resource
+      for (let i = 0; i < 10; i++) {
+        await resource.create({
+          primitive_type: 'entity:person',
+          record_type: 'contact',
+          data: { name: `Person ${i}`, index: i, status: i < 5 ? 'active' : 'inactive' },
+        })
+      }
+    })
+
+    it('list() returns all records', async () => {
+      const records = await resource.list()
+      expect(records).toHaveLength(10)
+    })
+
+    it('list() filters by primitive_type', async () => {
+      const records = await resource.list({ primitive_type: 'entity:person' })
+      expect(records).toHaveLength(10)
+      expect(records.every((r) => r.primitive_type === 'entity:person')).toBe(true)
+    })
+
+    it('list() filters with where clause', async () => {
+      const records = await resource.list({ where: { 'data.status': 'active' } })
+      expect(records).toHaveLength(5)
+    })
+
+    it('list() paginates and sorts', async () => {
+      const records = await resource.list({
+        limit: 3,
+        offset: 2,
+        orderBy: 'data.index',
+        order: 'asc',
+      })
+      expect(records).toHaveLength(3)
+      expect((records[0].data as { index: number }).index).toBe(2)
+      expect((records[2].data as { index: number }).index).toBe(4)
+    })
+  })
+
+  describe('ProteusQueryBuilder', () => {
+    beforeEach(async () => {
+      // Create test data using resource
+      for (let i = 0; i < 10; i++) {
+        await resource.create({
+          primitive_type: 'entity:person',
+          record_type: 'contact',
+          data: { name: `Person ${i}`, index: i, status: i < 5 ? 'active' : 'inactive' },
+        })
+      }
+      for (let i = 0; i < 3; i++) {
+        await resource.create({
+          primitive_type: 'entity:organization',
+          record_type: 'company',
+          data: { name: `Company ${i}` },
+        })
+      }
+    })
+
+    it('query().execute() returns records', async () => {
+      const records = await resource.query().execute()
+      expect(records).toHaveLength(13)
+    })
+
+    it('query().primitiveType() filters', async () => {
+      const records = await resource.query().primitiveType('entity:person').execute()
+      expect(records).toHaveLength(10)
+      expect(records.every((r) => r.primitive_type === 'entity:person')).toBe(true)
+    })
+
+    it('query().recordType() filters', async () => {
+      const records = await resource.query().recordType('company').execute()
+      expect(records).toHaveLength(3)
+      expect(records.every((r) => r.record_type === 'company')).toBe(true)
+    })
+
+    it('query().where() filters by data field', async () => {
+      const records = await resource.query().where('data.status', 'active').execute()
+      expect(records).toHaveLength(5)
+    })
+
+    it('query().limit().offset() paginates', async () => {
+      const records = await resource
+        .query()
+        .primitiveType('entity:person')
+        .orderBy('data.index', 'asc')
+        .limit(3)
+        .offset(2)
+        .execute()
+      expect(records).toHaveLength(3)
+      expect((records[0].data as { index: number }).index).toBe(2)
+    })
+
+    it('query().orderBy() sorts ascending', async () => {
+      const records = await resource
+        .query()
+        .primitiveType('entity:person')
+        .orderBy('data.index', 'asc')
+        .limit(3)
+        .execute()
+      expect((records[0].data as { index: number }).index).toBe(0)
+      expect((records[2].data as { index: number }).index).toBe(2)
+    })
+
+    it('query().orderBy() sorts descending', async () => {
+      const records = await resource
+        .query()
+        .primitiveType('entity:person')
+        .orderBy('data.index', 'desc')
+        .limit(3)
+        .execute()
+      expect((records[0].data as { index: number }).index).toBe(9)
+      expect((records[2].data as { index: number }).index).toBe(7)
+    })
+
+    it('query().first() returns first matching record', async () => {
+      const record = await resource
+        .query()
+        .primitiveType('entity:person')
+        .orderBy('data.index', 'asc')
+        .first()
+      expect(record).not.toBeNull()
+      expect((record!.data as { index: number }).index).toBe(0)
+    })
+
+    it('query().first() returns null when no matches', async () => {
+      const record = await resource.query().primitiveType('entity:event').first()
+      expect(record).toBeNull()
+    })
+
+    it('query().count() returns count of matching records', async () => {
+      const count = await resource.query().primitiveType('entity:person').count()
+      expect(count).toBe(10)
+    })
+
+    it('query() chains multiple filters', async () => {
+      const records = await resource
+        .query()
+        .primitiveType('entity:person')
+        .recordType('contact')
+        .where('data.status', 'active')
+        .orderBy('data.index', 'desc')
+        .limit(2)
+        .execute()
+      expect(records).toHaveLength(2)
+      expect(records.every((r) => r.primitive_type === 'entity:person')).toBe(true)
+      expect(records.every((r) => (r.data as { status: string }).status === 'active')).toBe(true)
+      // Highest index active records are 4, 3
+      expect((records[0].data as { index: number }).index).toBe(4)
+      expect((records[1].data as { index: number }).index).toBe(3)
     })
   })
 })

@@ -75,6 +75,8 @@ export type { ValidationIssue } from './errors'
 
 // Resources (for advanced usage)
 export { RecordsResource, RecordsQueryBuilder } from './resources/records'
+export { ProteusRecordsResource, ProteusQueryBuilder } from './resources/proteus-records'
+export type { ProteusQueryParams, ProteusStorageAdapter } from './resources/proteus-records'
 export { AuthResource } from './resources/auth'
 export { CreditsResource } from './resources/credits'
 
