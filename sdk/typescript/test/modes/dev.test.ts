@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { DevAdapter } from '../../src/modes/dev'
+import { ProteusAdapter } from '../../src/modes/proteus'
+import { ToolsOnlyAdapter } from '../../src/modes/tools-only'
+import { ValidationError } from '../../src/errors'
 
 describe('DevAdapter', () => {
   let adapter: DevAdapter
@@ -157,6 +160,238 @@ describe('DevAdapter', () => {
       await adapter.initialize()
       const records = await adapter.listRecords()
       expect(records).toHaveLength(0)
+    })
+  })
+
+  describe('ProteusRecord API', () => {
+    it('should create a ProteusRecord with correct structure', async () => {
+      const record = await adapter.createProteusRecord({
+        primitive_type: 'entity:person',
+        record_type: 'contact',
+        data: { first_name: 'John', last_name: 'Doe' },
+        visibility: 'ecosystem',
+      })
+
+      expect(record.id).toMatch(/^rec_/)
+      expect(record.organization_id).toBe('org_dev')
+      expect(record.primitive_type).toBe('entity:person')
+      expect(record.record_type).toBe('contact')
+      expect(record.data).toEqual({ first_name: 'John', last_name: 'Doe' })
+      expect(record.module_data).toEqual({})
+      expect(record.created_by_module).toBe('module:dev')
+      expect(record.modified_by_module).toBeNull()
+      expect(record.external_refs).toEqual([])
+      expect(record.visibility).toBe('ecosystem')
+      expect(record.status).toBe('active')
+      expect(record.created_at).toBeInstanceOf(Date)
+      expect(record.modified_at).toBeInstanceOf(Date)
+    })
+
+    it('should get a ProteusRecord by id', async () => {
+      const created = await adapter.createProteusRecord({
+        primitive_type: 'entity:item',
+        record_type: 'product',
+        data: { name: 'Widget' },
+      })
+
+      const fetched = await adapter.getProteusRecord(created.id)
+
+      expect(fetched).toEqual(created)
+    })
+
+    it('should return null for non-existent ProteusRecord', async () => {
+      const result = await adapter.getProteusRecord('rec_nonexistent')
+      expect(result).toBeNull()
+    })
+
+    it('should list ProteusRecords with filtering', async () => {
+      await adapter.createProteusRecord({
+        primitive_type: 'entity:person',
+        record_type: 'contact',
+        data: {},
+      })
+      await adapter.createProteusRecord({
+        primitive_type: 'entity:organization',
+        record_type: 'company',
+        data: {},
+      })
+      await adapter.createProteusRecord({
+        primitive_type: 'entity:person',
+        record_type: 'lead',
+        data: {},
+      })
+
+      const all = await adapter.listProteusRecords()
+      expect(all).toHaveLength(3)
+
+      const people = await adapter.listProteusRecords({ primitive_type: 'entity:person' })
+      expect(people).toHaveLength(2)
+
+      const contacts = await adapter.listProteusRecords({ record_type: 'contact' })
+      expect(contacts).toHaveLength(1)
+    })
+
+    it('should update with MERGE behavior for data field', async () => {
+      const created = await adapter.createProteusRecord({
+        primitive_type: 'entity:person',
+        record_type: 'contact',
+        data: { first_name: 'John', age: 30 },
+      })
+
+      // Update with new field - should MERGE, not replace
+      const updated = await adapter.updateProteusRecord(created.id, {
+        data: { email: 'john@example.com' },
+      })
+
+      // Original fields preserved, new field added
+      expect(updated.data).toEqual({
+        first_name: 'John',
+        age: 30,
+        email: 'john@example.com',
+      })
+      expect(updated.modified_by_module).toBe('module:dev')
+      expect(updated.modified_at.getTime()).toBeGreaterThanOrEqual(created.modified_at.getTime())
+    })
+
+    it('should update with MERGE behavior for module_data', async () => {
+      const created = await adapter.createProteusRecord({
+        primitive_type: 'entity:person',
+        record_type: 'contact',
+        data: { name: 'Jane' },
+      })
+
+      // First module_data update
+      const updated1 = await adapter.updateProteusRecord(created.id, {
+        module_data: { score: 85 },
+      })
+
+      expect(updated1.module_data).toEqual({
+        'module:dev': { score: 85 },
+      })
+
+      // Second update - should merge into existing module namespace
+      const updated2 = await adapter.updateProteusRecord(created.id, {
+        module_data: { priority: 'high' },
+      })
+
+      expect(updated2.module_data).toEqual({
+        'module:dev': { score: 85, priority: 'high' },
+      })
+    })
+
+    it('should soft delete ProteusRecord (set status to deleted)', async () => {
+      const created = await adapter.createProteusRecord({
+        primitive_type: 'entity:item',
+        record_type: 'document',
+        data: { title: 'Important Doc' },
+      })
+
+      await adapter.deleteProteusRecord(created.id)
+
+      const deleted = await adapter.getProteusRecord(created.id)
+      expect(deleted).not.toBeNull()
+      expect(deleted?.status).toBe('deleted')
+    })
+
+    it('should hard delete ProteusRecord (permanent removal)', async () => {
+      const created = await adapter.createProteusRecord({
+        primitive_type: 'entity:content',
+        record_type: 'note',
+        data: { text: 'Temporary note' },
+      })
+
+      await adapter.hardDeleteProteusRecord(created.id)
+
+      const result = await adapter.getProteusRecord(created.id)
+      expect(result).toBeNull()
+    })
+
+    it('should throw when updating non-existent ProteusRecord', async () => {
+      await expect(
+        adapter.updateProteusRecord('rec_nonexistent', { data: {} })
+      ).rejects.toThrow()
+    })
+
+    it('should throw when deleting non-existent ProteusRecord', async () => {
+      await expect(
+        adapter.deleteProteusRecord('rec_nonexistent')
+      ).rejects.toThrow()
+    })
+  })
+})
+
+describe('Module ID Validation', () => {
+  describe('ProteusAdapter', () => {
+    it('should throw ValidationError for invalid module ID format', () => {
+      // Missing 'module:' prefix
+      expect(() => {
+        new ProteusAdapter({
+          moduleId: 'crm',
+          apiKey: 'pk_test',
+        })
+      }).toThrow(ValidationError)
+
+      // Uppercase not allowed
+      expect(() => {
+        new ProteusAdapter({
+          moduleId: 'MODULE:CRM',
+          apiKey: 'pk_test',
+        })
+      }).toThrow(ValidationError)
+
+      // Hyphens not allowed
+      expect(() => {
+        new ProteusAdapter({
+          moduleId: 'module:my-app',
+          apiKey: 'pk_test',
+        })
+      }).toThrow(ValidationError)
+    })
+
+    it('should accept valid module ID format', () => {
+      // Valid format - should not throw
+      expect(() => {
+        new ProteusAdapter({
+          moduleId: 'module:crm',
+          apiKey: 'pk_test',
+        })
+      }).not.toThrow()
+
+      expect(() => {
+        new ProteusAdapter({
+          moduleId: 'module:google_calendar',
+          apiKey: 'pk_test',
+        })
+      }).not.toThrow()
+
+      expect(() => {
+        new ProteusAdapter({
+          moduleId: 'module:email_tracker_v2',
+          apiKey: 'pk_test',
+        })
+      }).not.toThrow()
+    })
+  })
+
+  describe('ToolsOnlyAdapter', () => {
+    it('should throw ValidationError for invalid module ID format', () => {
+      expect(() => {
+        new ToolsOnlyAdapter({
+          moduleId: 'external-crm',
+          apiKey: 'pk_test',
+          toolsManifest: {},
+        })
+      }).toThrow(ValidationError)
+    })
+
+    it('should accept valid module ID format', () => {
+      expect(() => {
+        new ToolsOnlyAdapter({
+          moduleId: 'module:external_crm',
+          apiKey: 'pk_test',
+          toolsManifest: {},
+        })
+      }).not.toThrow()
     })
   })
 })
