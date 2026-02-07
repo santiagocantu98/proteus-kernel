@@ -61,6 +61,15 @@ export {
   isRetryable,
   wrapError,
   ErrorCode,
+  // Aliases for common naming patterns
+  AuthError,
+  PermissionError,
+  // Type guards for error discrimination
+  isAuthError,
+  isValidationError,
+  isNetworkError,
+  isPermissionError,
+  isRateLimitError,
 } from './errors'
 export type { ValidationIssue } from './errors'
 
