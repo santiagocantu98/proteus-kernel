@@ -10,6 +10,7 @@ import type {
 } from '../types'
 import type { ProteusRecord, RecordCreate, RecordUpdate } from '../types/record'
 import type { PrimitiveType } from '../types/primitives'
+import type { Relationship, RelationshipCreate } from '../types/relationship'
 
 // Browser-compatible UUID generation
 function generateUUID(): string {
@@ -42,6 +43,7 @@ interface DevConfig {
 export class DevAdapter extends BaseStorageAdapter {
   private records: Map<string, LegacyRecord> = new Map()
   private proteusRecords: Map<string, ProteusRecord> = new Map()
+  private relationships: Map<string, Relationship> = new Map()
   private mockUser: User | null = null
   private mockCredits = 1000 // Start with free credits for dev
   private _moduleId: string
@@ -75,6 +77,7 @@ export class DevAdapter extends BaseStorageAdapter {
   protected async doDispose(): Promise<void> {
     this.records.clear()
     this.proteusRecords.clear()
+    this.relationships.clear()
     this.mockUser = null
   }
 
@@ -372,5 +375,82 @@ export class DevAdapter extends BaseStorageAdapter {
       throw new Error(`ProteusRecord ${id} not found`)
     }
     this.proteusRecords.delete(id)
+  }
+
+  // ============================================================
+  // Relationship API
+  // ============================================================
+
+  /**
+   * Create a relationship between two records.
+   */
+  async createRelationship(params: RelationshipCreate): Promise<Relationship> {
+    const relationship: Relationship = {
+      id: `rel_${generateUUID().replace(/-/g, '').slice(0, 26)}`,
+      source_id: params.source_id,
+      target_id: params.target_id,
+      relationship_type: params.relationship_type,
+      data: params.data,
+      created_by_module: this.moduleId,
+      created_at: new Date(),
+    }
+    this.relationships.set(relationship.id, relationship)
+    return relationship
+  }
+
+  /**
+   * Get a relationship by ID.
+   */
+  async getRelationship(id: string): Promise<Relationship | null> {
+    return this.relationships.get(id) ?? null
+  }
+
+  /**
+   * Query relationships by record ID.
+   * Returns relationships where the record is either source or target.
+   */
+  async listRelationships(params?: {
+    record_id?: string // Find relationships involving this record
+    source_id?: string // Find relationships FROM this record
+    target_id?: string // Find relationships TO this record
+    relationship_type?: string // Filter by relationship type
+    limit?: number
+    offset?: number
+  }): Promise<Relationship[]> {
+    let relationships = Array.from(this.relationships.values())
+
+    if (params?.record_id) {
+      relationships = relationships.filter(
+        (r) => r.source_id === params.record_id || r.target_id === params.record_id
+      )
+    }
+
+    if (params?.source_id) {
+      relationships = relationships.filter((r) => r.source_id === params.source_id)
+    }
+
+    if (params?.target_id) {
+      relationships = relationships.filter((r) => r.target_id === params.target_id)
+    }
+
+    if (params?.relationship_type) {
+      relationships = relationships.filter(
+        (r) => r.relationship_type === params.relationship_type
+      )
+    }
+
+    const offset = params?.offset ?? 0
+    const limit = params?.limit ?? 100
+    return relationships.slice(offset, offset + limit)
+  }
+
+  /**
+   * Delete a relationship.
+   */
+  async deleteRelationship(id: string): Promise<void> {
+    if (!this.relationships.has(id)) {
+      throw new Error(`Relationship ${id} not found`)
+    }
+    this.relationships.delete(id)
   }
 }
