@@ -120,6 +120,11 @@ export class SessionExpiredError extends ProteusError {
 }
 
 /**
+ * Alias for AuthenticationError - convenient shorthand
+ */
+export { AuthenticationError as AuthError }
+
+/**
  * Thrown when user doesn't have permission
  */
 export class PermissionDeniedError extends ProteusError {
@@ -131,6 +136,11 @@ export class PermissionDeniedError extends ProteusError {
     this.name = 'PermissionDeniedError'
   }
 }
+
+/**
+ * Alias for PermissionDeniedError - convenient shorthand
+ */
+export { PermissionDeniedError as PermissionError }
 
 // ============================================================
 // Resource Errors
