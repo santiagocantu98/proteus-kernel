@@ -31,7 +31,7 @@ Progress: [######....] 50%
 | 02-core-data-operations | 3 | 41 min | 14 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-03 (41 min), 02-02 (TBD), 02-01 (TBD), 01-03 (4 min), 01-02 (5 min)
+- Last 5 plans: 02-03 (41 min), 02-02 (5 min), 02-01 (TBD), 01-03 (4 min), 01-02 (5 min)
 - Trend: Phase 2 taking longer due to more complex TDD patterns
 
 *Updated after each plan completion*
@@ -51,6 +51,9 @@ Recent decisions affecting current work:
 - module_data stored in per-module namespace (01-03)
 - Soft delete sets status to 'deleted', hard delete removes from storage (01-03)
 - Module ID validation happens in adapter constructors (01-03)
+- Dot notation for nested field access in queries (02-02)
+- Default sort order 'asc' when only orderBy specified (02-02)
+- Nulls sort last in ascending, first in descending (02-02)
 - Module-scoped module_data operations use adapter's moduleId (02-03)
 - NotFoundError for missing records in module_data ops (02-03)
 
