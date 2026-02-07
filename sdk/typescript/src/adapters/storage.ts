@@ -1,5 +1,5 @@
 import type {
-  ProteusRecord,
+  LegacyRecord,
   CreateRecordParams,
   ListRecordsParams,
   User,
@@ -18,10 +18,10 @@ import type {
  */
 export interface StorageAdapter {
   // Records
-  createRecord(params: CreateRecordParams): Promise<ProteusRecord>
-  getRecord(id: string): Promise<ProteusRecord | null>
-  listRecords(params?: ListRecordsParams): Promise<ProteusRecord[]>
-  updateRecord(id: string, data: Partial<ProteusRecord['data']>): Promise<ProteusRecord>
+  createRecord(params: CreateRecordParams): Promise<LegacyRecord>
+  getRecord(id: string): Promise<LegacyRecord | null>
+  listRecords(params?: ListRecordsParams): Promise<LegacyRecord[]>
+  updateRecord(id: string, data: Partial<LegacyRecord['data']>): Promise<LegacyRecord>
   deleteRecord(id: string): Promise<void>
 
   // Auth
@@ -59,10 +59,10 @@ export abstract class BaseStorageAdapter implements StorageAdapter {
   protected abstract doInitialize(): Promise<void>
   protected abstract doDispose(): Promise<void>
 
-  abstract createRecord(params: CreateRecordParams): Promise<ProteusRecord>
-  abstract getRecord(id: string): Promise<ProteusRecord | null>
-  abstract listRecords(params?: ListRecordsParams): Promise<ProteusRecord[]>
-  abstract updateRecord(id: string, data: Partial<ProteusRecord['data']>): Promise<ProteusRecord>
+  abstract createRecord(params: CreateRecordParams): Promise<LegacyRecord>
+  abstract getRecord(id: string): Promise<LegacyRecord | null>
+  abstract listRecords(params?: ListRecordsParams): Promise<LegacyRecord[]>
+  abstract updateRecord(id: string, data: Partial<LegacyRecord['data']>): Promise<LegacyRecord>
   abstract deleteRecord(id: string): Promise<void>
   abstract getUser(): Promise<User | null>
   abstract getSession(): Promise<Session | null>

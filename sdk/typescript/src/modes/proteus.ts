@@ -1,6 +1,6 @@
 import { BaseStorageAdapter } from '../adapters/storage'
 import type {
-  ProteusRecord,
+  LegacyRecord,
   CreateRecordParams,
   ListRecordsParams,
   User,
@@ -109,7 +109,7 @@ export class ProteusAdapter extends BaseStorageAdapter {
     }
   }
 
-  async createRecord(params: CreateRecordParams): Promise<ProteusRecord> {
+  async createRecord(params: CreateRecordParams): Promise<LegacyRecord> {
     const response = await this.fetch('/v1/records', {
       method: 'POST',
       body: JSON.stringify({
@@ -122,7 +122,7 @@ export class ProteusAdapter extends BaseStorageAdapter {
     return this.mapToRecord(data)
   }
 
-  async getRecord(id: string): Promise<ProteusRecord | null> {
+  async getRecord(id: string): Promise<LegacyRecord | null> {
     try {
       const response = await this.fetch(`/v1/records/${id}`)
       const data = (await response.json()) as Record<string, unknown>
@@ -135,7 +135,7 @@ export class ProteusAdapter extends BaseStorageAdapter {
     }
   }
 
-  async listRecords(params?: ListRecordsParams): Promise<ProteusRecord[]> {
+  async listRecords(params?: ListRecordsParams): Promise<LegacyRecord[]> {
     const query = new URLSearchParams()
     if (params?.type) query.set('type', params.type)
     if (params?.limit) query.set('limit', String(params.limit))
@@ -148,8 +148,8 @@ export class ProteusAdapter extends BaseStorageAdapter {
 
   async updateRecord(
     id: string,
-    data: Partial<ProteusRecord['data']>
-  ): Promise<ProteusRecord> {
+    data: Partial<LegacyRecord['data']>
+  ): Promise<LegacyRecord> {
     const response = await this.fetch(`/v1/records/${id}`, {
       method: 'PATCH',
       body: JSON.stringify({ data }),
@@ -214,7 +214,7 @@ export class ProteusAdapter extends BaseStorageAdapter {
     }))
   }
 
-  private mapToRecord(data: Record<string, unknown>): ProteusRecord {
+  private mapToRecord(data: Record<string, unknown>): LegacyRecord {
     return {
       id: data.id as string,
       type: data.type as string,

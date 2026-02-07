@@ -1,6 +1,6 @@
 import { BaseStorageAdapter } from '../adapters/storage'
 import type {
-  ProteusRecord,
+  LegacyRecord,
   CreateRecordParams,
   ListRecordsParams,
   User,
@@ -101,22 +101,22 @@ export class ToolsOnlyAdapter extends BaseStorageAdapter {
   }
 
   // Records are not supported in tools_only mode
-  async createRecord(_params: CreateRecordParams): Promise<ProteusRecord> {
+  async createRecord(_params: CreateRecordParams): Promise<LegacyRecord> {
     throw new NotSupportedError('createRecord', 'tools_only')
   }
 
-  async getRecord(_id: string): Promise<ProteusRecord | null> {
+  async getRecord(_id: string): Promise<LegacyRecord | null> {
     throw new NotSupportedError('getRecord', 'tools_only')
   }
 
-  async listRecords(_params?: ListRecordsParams): Promise<ProteusRecord[]> {
+  async listRecords(_params?: ListRecordsParams): Promise<LegacyRecord[]> {
     throw new NotSupportedError('listRecords', 'tools_only')
   }
 
   async updateRecord(
     _id: string,
-    _data: Partial<ProteusRecord['data']>
-  ): Promise<ProteusRecord> {
+    _data: Partial<LegacyRecord['data']>
+  ): Promise<LegacyRecord> {
     throw new NotSupportedError('updateRecord', 'tools_only')
   }
 

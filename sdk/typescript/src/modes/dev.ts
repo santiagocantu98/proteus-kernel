@@ -1,6 +1,6 @@
 import { BaseStorageAdapter } from '../adapters/storage'
 import type {
-  ProteusRecord,
+  LegacyRecord,
   CreateRecordParams,
   ListRecordsParams,
   User,
@@ -32,7 +32,7 @@ interface DevConfig {
  * Uses in-memory storage by default, optional SQLite file
  */
 export class DevAdapter extends BaseStorageAdapter {
-  private records: Map<string, ProteusRecord> = new Map()
+  private records: Map<string, LegacyRecord> = new Map()
   private mockUser: User | null = null
   private mockCredits = 1000 // Start with free credits for dev
 
@@ -58,8 +58,8 @@ export class DevAdapter extends BaseStorageAdapter {
     this.mockUser = null
   }
 
-  async createRecord(params: CreateRecordParams): Promise<ProteusRecord> {
-    const record: ProteusRecord = {
+  async createRecord(params: CreateRecordParams): Promise<LegacyRecord> {
+    const record: LegacyRecord = {
       id: generateUUID(),
       type: params.type,
       data: params.data as Record<string, unknown>,
@@ -71,11 +71,11 @@ export class DevAdapter extends BaseStorageAdapter {
     return record
   }
 
-  async getRecord(id: string): Promise<ProteusRecord | null> {
+  async getRecord(id: string): Promise<LegacyRecord | null> {
     return this.records.get(id) ?? null
   }
 
-  async listRecords(params?: ListRecordsParams): Promise<ProteusRecord[]> {
+  async listRecords(params?: ListRecordsParams): Promise<LegacyRecord[]> {
     let records = Array.from(this.records.values())
 
     if (params?.type) {
@@ -88,13 +88,13 @@ export class DevAdapter extends BaseStorageAdapter {
     return records.slice(offset, offset + limit)
   }
 
-  async updateRecord(id: string, data: Partial<ProteusRecord['data']>): Promise<ProteusRecord> {
+  async updateRecord(id: string, data: Partial<LegacyRecord['data']>): Promise<LegacyRecord> {
     const existing = this.records.get(id)
     if (!existing) {
       throw new Error(`Record ${id} not found`)
     }
 
-    const updated: ProteusRecord = {
+    const updated: LegacyRecord = {
       ...existing,
       data: { ...existing.data, ...data },
       updatedAt: new Date(),

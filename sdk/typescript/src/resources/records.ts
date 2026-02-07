@@ -1,5 +1,5 @@
 import type { StorageAdapter } from '../adapters/storage'
-import type { ProteusRecord, CreateRecordParams, ListRecordsParams } from '../types'
+import type { LegacyRecord, CreateRecordParams, ListRecordsParams } from '../types'
 
 /**
  * Records resource with query builder pattern
@@ -32,21 +32,21 @@ export class RecordsResource {
   /**
    * Create a new record
    */
-  async create(params: CreateRecordParams): Promise<ProteusRecord> {
+  async create(params: CreateRecordParams): Promise<LegacyRecord> {
     return this.adapter.createRecord(params)
   }
 
   /**
    * Get a record by ID
    */
-  async get(id: string): Promise<ProteusRecord | null> {
+  async get(id: string): Promise<LegacyRecord | null> {
     return this.adapter.getRecord(id)
   }
 
   /**
    * Get a record by ID, throw if not found
    */
-  async getOrThrow(id: string): Promise<ProteusRecord> {
+  async getOrThrow(id: string): Promise<LegacyRecord> {
     const record = await this.get(id)
     if (!record) {
       throw new Error(`Record ${id} not found`)
@@ -57,14 +57,14 @@ export class RecordsResource {
   /**
    * List records with optional filters
    */
-  async list(params?: ListRecordsParams): Promise<ProteusRecord[]> {
+  async list(params?: ListRecordsParams): Promise<LegacyRecord[]> {
     return this.adapter.listRecords(params)
   }
 
   /**
    * Update a record
    */
-  async update(id: string, data: Partial<ProteusRecord['data']>): Promise<ProteusRecord> {
+  async update(id: string, data: Partial<LegacyRecord['data']>): Promise<LegacyRecord> {
     return this.adapter.updateRecord(id, data)
   }
 
@@ -87,7 +87,7 @@ export class RecordsResource {
    */
   async *paginate(
     params?: ListRecordsParams & { pageSize?: number }
-  ): AsyncGenerator<ProteusRecord[], void, unknown> {
+  ): AsyncGenerator<LegacyRecord[], void, unknown> {
     const pageSize = params?.pageSize ?? 100
     let offset = params?.offset ?? 0
 
@@ -128,7 +128,7 @@ export class RecordsResource {
   /**
    * Find first record matching type
    */
-  async findFirst(type: string): Promise<ProteusRecord | null> {
+  async findFirst(type: string): Promise<LegacyRecord | null> {
     const records = await this.list({ type, limit: 1 })
     return records[0] ?? null
   }
@@ -138,7 +138,7 @@ export class RecordsResource {
    */
   async upsert(
     params: CreateRecordParams & { matchFields: string[] }
-  ): Promise<ProteusRecord> {
+  ): Promise<LegacyRecord> {
     // Build match criteria from specified fields
     const existing = await this.list({ type: params.type, limit: 100 })
     const match = existing.find((r) => {
@@ -202,7 +202,7 @@ export class RecordsQueryBuilder {
   /**
    * Execute the query
    */
-  async execute(): Promise<ProteusRecord[]> {
+  async execute(): Promise<LegacyRecord[]> {
     const records = await this.adapter.listRecords(this.params)
 
     // Client-side sorting (adapter may not support orderBy)
@@ -228,7 +228,7 @@ export class RecordsQueryBuilder {
   /**
    * Execute and return first result
    */
-  async first(): Promise<ProteusRecord | null> {
+  async first(): Promise<LegacyRecord | null> {
     this.params.limit = 1
     const records = await this.execute()
     return records[0] ?? null

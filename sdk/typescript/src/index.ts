@@ -4,11 +4,30 @@
 // Client factory
 export { createProteus, createAndInitialize, Proteus } from './client'
 
-// Types
+// Types - New KERNEL_SCHEMA compliant types
 export type {
   ProteusConfig,
   ProteusMode,
   ProteusRecord,
+  Visibility,
+  Status,
+  ExternalRef,
+  RecordCreate,
+  RecordUpdate,
+  PrimitiveType,
+} from './types'
+export { PRIMITIVE_TYPES } from './types'
+
+// Types - Validation utilities
+export {
+  MODULE_ID_REGEX,
+  isValidModuleId,
+  validateModuleId,
+} from './types'
+
+// Types - Legacy (for adapter compatibility)
+export type {
+  LegacyRecord,
   CreateRecordParams,
   ListRecordsParams,
   User,

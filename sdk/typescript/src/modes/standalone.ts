@@ -1,6 +1,6 @@
 import { BaseStorageAdapter } from '../adapters/storage'
 import type {
-  ProteusRecord,
+  LegacyRecord,
   CreateRecordParams,
   ListRecordsParams,
   User,
@@ -44,7 +44,7 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     return this.supabase
   }
 
-  async createRecord(params: CreateRecordParams): Promise<ProteusRecord> {
+  async createRecord(params: CreateRecordParams): Promise<LegacyRecord> {
     const { data, error } = await this.getClient()
       .from('records')
       .insert({
@@ -59,7 +59,7 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     return this.mapToRecord(data)
   }
 
-  async getRecord(id: string): Promise<ProteusRecord | null> {
+  async getRecord(id: string): Promise<LegacyRecord | null> {
     const { data, error } = await this.getClient()
       .from('records')
       .select()
@@ -73,7 +73,7 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     return this.mapToRecord(data)
   }
 
-  async listRecords(params?: ListRecordsParams): Promise<ProteusRecord[]> {
+  async listRecords(params?: ListRecordsParams): Promise<LegacyRecord[]> {
     let query = this.getClient().from('records').select()
 
     if (params?.type) {
@@ -89,7 +89,7 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     return (data ?? []).map((d) => this.mapToRecord(d))
   }
 
-  async updateRecord(id: string, data: Partial<ProteusRecord['data']>): Promise<ProteusRecord> {
+  async updateRecord(id: string, data: Partial<LegacyRecord['data']>): Promise<LegacyRecord> {
     const existing = await this.getRecord(id)
     if (!existing) throw new Error(`Record ${id} not found`)
 
@@ -179,7 +179,7 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     }))
   }
 
-  private mapToRecord(data: Record<string, unknown>): ProteusRecord {
+  private mapToRecord(data: Record<string, unknown>): LegacyRecord {
     return {
       id: data.id as string,
       type: data.record_type as string,
