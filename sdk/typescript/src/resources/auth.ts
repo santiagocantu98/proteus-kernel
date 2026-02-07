@@ -1,16 +1,23 @@
 import type { StorageAdapter } from '../adapters/storage'
-import type { User, Session } from '../types'
+import type { User, Session, ModuleCredentials } from '../types'
+import { AuthenticationError } from '../errors'
 
 /**
  * Auth resource for user and session management
  *
  * @example
  * ```typescript
+ * // Authenticate with module credentials
+ * const session = await proteus.auth.authenticate({
+ *   moduleId: 'module:my_app',
+ *   apiKey: 'your-api-key'
+ * })
+ *
  * // Get current user
  * const user = await proteus.auth.getUser()
  *
  * // Check if authenticated
- * if (await proteus.auth.isAuthenticated()) {
+ * if (proteus.auth.isAuthenticated()) {
  *   console.log('User is logged in')
  * }
  *
@@ -25,6 +32,56 @@ export class AuthResource {
   private readonly cacheTTL = 60_000 // 1 minute cache
 
   constructor(private adapter: StorageAdapter) {}
+
+  /**
+   * Authenticate with module credentials
+   *
+   * @param credentials - Module ID and API key
+   * @returns Session with access token
+   * @throws {InvalidCredentialsError} If credentials are invalid
+   *
+   * @example
+   * ```typescript
+   * const session = await proteus.auth.authenticate({
+   *   moduleId: 'module:my_app',
+   *   apiKey: 'your-api-key'
+   * })
+   * console.log(session.accessToken)
+   * ```
+   */
+  async authenticate(credentials: ModuleCredentials): Promise<Session> {
+    const session = await this.adapter.authenticate(credentials)
+    this.cachedSession = session
+    return session
+  }
+
+  /**
+   * Require authentication or throw
+   *
+   * Use this as a guard in methods that require authentication.
+   *
+   * @throws {AuthenticationError} If not authenticated
+   *
+   * @example
+   * ```typescript
+   * proteus.auth.requireAuthenticated()
+   * // Code here only runs if authenticated
+   * ```
+   */
+  requireAuthenticated(): void {
+    if (!this.isAuthenticated()) {
+      throw new AuthenticationError('Authentication required. Call authenticate() first.')
+    }
+  }
+
+  /**
+   * Check if currently authenticated (synchronous)
+   *
+   * @returns true if authenticated, false otherwise
+   */
+  isAuthenticated(): boolean {
+    return this.adapter.isAuthenticated()
+  }
 
   /**
    * Get the current authenticated user
@@ -53,16 +110,26 @@ export class AuthResource {
 
   /**
    * Get the current session
+   *
+   * Returns cached session if available from authenticate(),
+   * otherwise fetches from adapter.
    */
   async getSession(): Promise<Session | null> {
+    // Return cached session if available
+    if (this.cachedSession) {
+      return this.cachedSession
+    }
+    // Otherwise fetch from adapter
     this.cachedSession = await this.adapter.getSession()
     return this.cachedSession
   }
 
   /**
-   * Check if user is authenticated
+   * Check if user is authenticated (async, checks for user)
+   *
+   * @deprecated Use isAuthenticated() for sync check, or getSession() !== null
    */
-  async isAuthenticated(): Promise<boolean> {
+  async hasAuthenticatedUser(): Promise<boolean> {
     const user = await this.getUser()
     return user !== null
   }
