@@ -27,12 +27,12 @@ This roadmap delivers a production TypeScript SDK for Proteus OS. We start with 
   3. Developer initializes SDK in dev mode and operations work without external connection
   4. Developer initializes SDK in proteus mode and it attempts Kernel connection
   5. Module ID validation rejects invalid formats with clear error message
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: Types and interfaces
-- [ ] 01-02: Error hierarchy
-- [ ] 01-03: Operation modes
+- [ ] 01-01-PLAN.md — Core types and interfaces (ProteusRecord, primitives, validation)
+- [ ] 01-02-PLAN.md — Error hierarchy completion (aliases, type guards)
+- [ ] 01-03-PLAN.md — Operation modes with new types and module ID validation
 
 ### Phase 2: Core Data Operations
 **Goal**: Developers can perform all CRUD operations on records and relationships
@@ -90,10 +90,11 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/3 | Not started | - |
+| 1. Foundation | 0/3 | Planned | - |
 | 2. Core Data Operations | 0/3 | Not started | - |
 | 3. Kernel Integration | 0/2 | Not started | - |
 | 4. Developer Experience | 0/3 | Not started | - |
 
 ---
 *Created: 2025-02-06*
+*Phase 1 planned: 2025-02-06*
