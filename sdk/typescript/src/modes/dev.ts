@@ -27,6 +27,8 @@ function generateUUID(): string {
 
 interface DevConfig {
   dbPath?: string
+  /** Module ID for this adapter. Defaults to 'module:dev' */
+  moduleId?: string
 }
 
 /**
@@ -42,13 +44,22 @@ export class DevAdapter extends BaseStorageAdapter {
   private proteusRecords: Map<string, ProteusRecord> = new Map()
   private mockUser: User | null = null
   private mockCredits = 1000 // Start with free credits for dev
-  private moduleId = 'module:dev' // Default module ID for dev mode
+  private _moduleId: string
 
   private dbPath?: string
 
   constructor(config: DevConfig = {}) {
     super()
     this.dbPath = config.dbPath
+    this._moduleId = config.moduleId ?? 'module:dev'
+  }
+
+  /**
+   * Get the module ID for this adapter.
+   * Used for namespacing module_data operations.
+   */
+  get moduleId(): string {
+    return this._moduleId
   }
 
   protected async doInitialize(): Promise<void> {
@@ -198,28 +209,90 @@ export class DevAdapter extends BaseStorageAdapter {
   }
 
   /**
-   * List ProteusRecords with optional filtering.
+   * List ProteusRecords with optional filtering, pagination, and sorting.
+   *
+   * @param params - Query parameters
+   * @param params.primitive_type - Filter by primitive type
+   * @param params.record_type - Filter by record type
+   * @param params.where - Filter by data fields using dot notation (e.g., { 'data.status': 'active' })
+   * @param params.limit - Maximum number of records to return (default: 100)
+   * @param params.offset - Number of records to skip (default: 0)
+   * @param params.orderBy - Field to sort by (supports dot notation, e.g., 'data.name' or 'created_at')
+   * @param params.order - Sort direction ('asc' or 'desc', default: 'asc')
    */
   async listProteusRecords(params?: {
     primitive_type?: PrimitiveType
     record_type?: string
+    where?: Record<string, unknown>
     limit?: number
     offset?: number
+    orderBy?: string
+    order?: 'asc' | 'desc'
   }): Promise<ProteusRecord[]> {
     let records = Array.from(this.proteusRecords.values())
 
+    // Filter by primitive_type
     if (params?.primitive_type) {
       records = records.filter((r) => r.primitive_type === params.primitive_type)
     }
 
+    // Filter by record_type
     if (params?.record_type) {
       records = records.filter((r) => r.record_type === params.record_type)
     }
 
+    // Filter by data fields (where clause)
+    if (params?.where) {
+      records = records.filter((r) => {
+        return Object.entries(params.where!).every(([key, value]) => {
+          return this.getNestedValue(r, key) === value
+        })
+      })
+    }
+
+    // Sort
+    if (params?.orderBy) {
+      const orderBy = params.orderBy
+      const order = params.order ?? 'asc'
+      records.sort((a, b) => {
+        const aVal = this.getNestedValue(a, orderBy)
+        const bVal = this.getNestedValue(b, orderBy)
+
+        // Handle null/undefined
+        if (aVal === bVal) return 0
+        if (aVal === undefined || aVal === null) return order === 'asc' ? 1 : -1
+        if (bVal === undefined || bVal === null) return order === 'asc' ? -1 : 1
+
+        // Handle Date comparison
+        if (aVal instanceof Date && bVal instanceof Date) {
+          const diff = aVal.getTime() - bVal.getTime()
+          return order === 'asc' ? diff : -diff
+        }
+
+        // Handle string/number comparison
+        if (aVal < bVal) return order === 'asc' ? -1 : 1
+        return order === 'asc' ? 1 : -1
+      })
+    }
+
+    // Pagination
     const offset = params?.offset ?? 0
     const limit = params?.limit ?? 100
 
     return records.slice(offset, offset + limit)
+  }
+
+  /**
+   * Get a nested value from an object using dot notation.
+   * @example getNestedValue({ data: { name: 'John' } }, 'data.name') // 'John'
+   */
+  private getNestedValue(obj: object, path: string): unknown {
+    return path.split('.').reduce<unknown>((o, k) => {
+      if (o && typeof o === 'object') {
+        return (o as Record<string, unknown>)[k]
+      }
+      return undefined
+    }, obj)
   }
 
   /**
