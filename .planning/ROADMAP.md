@@ -44,12 +44,15 @@ Plans:
   3. Developer updates record data and only modified fields change (MERGE behavior)
   4. Developer creates relationship between records and can query it from either side
   5. Developer writes to module_data namespace and SDK rejects writes to other modules' namespaces
-**Plans**: TBD
+**Plans**: 6 plans
 
 Plans:
-- [ ] 02-01: Record CRUD operations
-- [ ] 02-02: Query engine
-- [ ] 02-03: Relationship management
+- [ ] 02-01-PLAN.md — ProteusRecordsResource CRUD operations (TDD)
+- [ ] 02-02-PLAN.md — Query operations with filtering, pagination, sorting (TDD)
+- [ ] 02-03-PLAN.md — Module data namespace operations (TDD)
+- [ ] 02-04-PLAN.md — Relationship types and DevAdapter methods
+- [ ] 02-05-PLAN.md — RelationshipsResource (TDD)
+- [ ] 02-06-PLAN.md — Client integration and exports
 
 ### Phase 3: Kernel Integration
 **Goal**: Developers can authenticate with Kernel and track credit usage
@@ -91,10 +94,11 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete | 2026-02-06 |
-| 2. Core Data Operations | 0/3 | Not started | - |
+| 2. Core Data Operations | 0/6 | In Progress | - |
 | 3. Kernel Integration | 0/2 | Not started | - |
 | 4. Developer Experience | 0/3 | Not started | - |
 
 ---
 *Created: 2025-02-06*
 *Phase 1 planned: 2025-02-06*
+*Phase 2 planned: 2026-02-06*
