@@ -15,6 +15,8 @@ export type {
   RecordCreate,
   RecordUpdate,
   PrimitiveType,
+  Relationship,
+  RelationshipCreate,
 } from './types'
 export { PRIMITIVE_TYPES } from './types'
 
@@ -77,6 +79,8 @@ export type { ValidationIssue } from './errors'
 export { RecordsResource, RecordsQueryBuilder } from './resources/records'
 export { ProteusRecordsResource, ProteusQueryBuilder } from './resources/proteus-records'
 export type { ProteusQueryParams, ProteusStorageAdapter } from './resources/proteus-records'
+export { RelationshipsResource } from './resources/relationships'
+export type { RelationshipQueryOptions, RelationshipStorageAdapter } from './resources/relationships'
 export { AuthResource } from './resources/auth'
 export { CreditsResource } from './resources/credits'
 
