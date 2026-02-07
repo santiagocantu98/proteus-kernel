@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2025-02-06)
 
 **Core value:** Enable developers to build modules that read and write user data through a type-safe, well-documented API
-**Current focus:** Phase 2 - Core Data Operations (In Progress)
+**Current focus:** Phase 3 - Kernel Integration (In Progress)
 
 ## Current Position
 
-Phase: 2 of 4 (Core Data Operations)
-Plan: 6 of 6 in current phase
-Status: Phase complete
-Last activity: 2026-02-07 - Completed 02-06-PLAN.md (Phase 2 Complete)
+Phase: 3 of 4 (Kernel Integration)
+Plan: 1 of 2 in current phase
+Status: In progress
+Last activity: 2026-02-07 - Completed 03-01-PLAN.md (Module Authentication)
 
-Progress: [#########.] 90%
+Progress: [##########] ~91% (10/11 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
-- Average duration: 10 min
-- Total execution time: 77 min
+- Total plans completed: 10
+- Average duration: 9 min
+- Total execution time: 83 min
 
 **By Phase:**
 
@@ -29,10 +29,11 @@ Progress: [#########.] 90%
 |-------|-------|-------|----------|
 | 01-foundation | 3 | 14 min | 5 min |
 | 02-core-data-operations | 6 | 63 min | 11 min |
+| 03-kernel-integration | 1 | 6 min | 6 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-06 (10 min), 02-05 (8 min), 02-04 (4 min), 02-03 (41 min), 02-02 (5 min)
-- Trend: Phase 2 complete, consistent execution times
+- Last 5 plans: 03-01 (6 min), 02-06 (10 min), 02-05 (8 min), 02-04 (4 min), 02-03 (41 min)
+- Trend: Phase 3 started, efficient execution
 
 *Updated after each plan completion*
 
@@ -67,6 +68,10 @@ Recent decisions affecting current work:
 - StorageAdapter extended with ProteusRecord and Relationship operations (02-06)
 - Non-dev adapters throw NotSupportedError for KERNEL_SCHEMA operations (02-06)
 - proteusRecords property name used on client (legacy records marked @deprecated) (02-06)
+- isAuthenticated() is synchronous for immediate state checks (03-01)
+- DevAdapter validates moduleId matches, accepts any apiKey in dev mode (03-01)
+- StandaloneAdapter and ToolsOnlyAdapter throw NotSupportedError for authenticate() (03-01)
+- Session cached in AuthResource after successful authenticate() (03-01)
 
 ### Pending Todos
 
@@ -79,5 +84,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-07
-Stopped at: Completed 02-06-PLAN.md (Phase 2 Complete)
+Stopped at: Completed 03-01-PLAN.md (Module Authentication)
 Resume file: None
