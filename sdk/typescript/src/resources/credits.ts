@@ -28,6 +28,17 @@ export class CreditsResource {
 
   /**
    * Get current credit balance
+   *
+   * Uses a 30-second cache to minimize API calls. For fresh data,
+   * use `getBalanceFresh()` or call `clearCache()` first.
+   *
+   * @example
+   * ```typescript
+   * const balance = await proteus.credits.getBalance()
+   * if (balance < 10) {
+   *   console.warn('Low balance!')
+   * }
+   * ```
    */
   async getBalance(): Promise<number> {
     // Use cache if fresh
@@ -42,6 +53,14 @@ export class CreditsResource {
 
   /**
    * Get credit balance, bypassing cache
+   *
+   * Forces a fresh fetch from the server, updating the cache.
+   *
+   * @example
+   * ```typescript
+   * // After a transaction, get fresh balance
+   * const balance = await proteus.credits.getBalanceFresh()
+   * ```
    */
   async getBalanceFresh(): Promise<number> {
     this.cachedBalance = await this.adapter.getBalance()
@@ -51,6 +70,22 @@ export class CreditsResource {
 
   /**
    * Check if user can afford an operation
+   *
+   * Compares the requested amount against the current balance.
+   * Uses cached balance if available.
+   *
+   * @param amount - The number of credits required
+   * @returns true if balance >= amount
+   *
+   * @example
+   * ```typescript
+   * const cost = 50
+   * if (await proteus.credits.canAfford(cost)) {
+   *   await performExpensiveOperation()
+   * } else {
+   *   console.log('Insufficient credits')
+   * }
+   * ```
    */
   async canAfford(amount: number): Promise<boolean> {
     const balance = await this.getBalance()
@@ -59,6 +94,27 @@ export class CreditsResource {
 
   /**
    * Get transaction history
+   *
+   * Returns credit and debit transactions. Each transaction includes:
+   * - id: Unique transaction identifier
+   * - amount: Number of credits (positive for credit, negative for debit)
+   * - type: 'credit' or 'debit'
+   * - description: Human-readable description
+   * - createdAt: Timestamp of the transaction
+   *
+   * @param params - Optional pagination parameters
+   * @param params.limit - Maximum number of transactions to return
+   * @param params.offset - Number of transactions to skip
+   *
+   * @example
+   * ```typescript
+   * // Get last 20 transactions
+   * const transactions = await proteus.credits.getTransactions({ limit: 20 })
+   *
+   * for (const tx of transactions) {
+   *   console.log(`${tx.type}: ${tx.amount} - ${tx.description}`)
+   * }
+   * ```
    */
   async getTransactions(params?: TransactionParams): Promise<CreditTransaction[]> {
     return this.adapter.getTransactions(params)
