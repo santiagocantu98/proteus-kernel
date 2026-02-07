@@ -89,15 +89,46 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TYPES-* | 1 | Pending |
-| RECORDS-* | 2 | Pending |
-| QUERY-* | 2 | Pending |
-| RELATIONS-* | 2 | Pending |
-| AUTH-* | 3 | Pending |
-| CREDITS-* | 3 | Pending |
-| ERRORS-* | 1 | Pending |
-| MODES-* | 1 | Pending |
-| DX-* | 4 | Pending |
+| TYPES-01 | 1 | Pending |
+| TYPES-02 | 1 | Pending |
+| TYPES-03 | 1 | Pending |
+| TYPES-04 | 1 | Pending |
+| TYPES-05 | 1 | Pending |
+| ERRORS-01 | 1 | Pending |
+| ERRORS-02 | 1 | Pending |
+| ERRORS-03 | 1 | Pending |
+| ERRORS-04 | 1 | Pending |
+| ERRORS-05 | 1 | Pending |
+| ERRORS-06 | 1 | Pending |
+| MODES-01 | 1 | Pending |
+| MODES-02 | 1 | Pending |
+| MODES-03 | 1 | Pending |
+| MODES-04 | 1 | Pending |
+| RECORDS-01 | 2 | Pending |
+| RECORDS-02 | 2 | Pending |
+| RECORDS-03 | 2 | Pending |
+| RECORDS-04 | 2 | Pending |
+| RECORDS-05 | 2 | Pending |
+| RECORDS-06 | 2 | Pending |
+| RECORDS-07 | 2 | Pending |
+| QUERY-01 | 2 | Pending |
+| QUERY-02 | 2 | Pending |
+| QUERY-03 | 2 | Pending |
+| QUERY-04 | 2 | Pending |
+| QUERY-05 | 2 | Pending |
+| RELATIONS-01 | 2 | Pending |
+| RELATIONS-02 | 2 | Pending |
+| RELATIONS-03 | 2 | Pending |
+| AUTH-01 | 3 | Pending |
+| AUTH-02 | 3 | Pending |
+| AUTH-03 | 3 | Pending |
+| CREDITS-01 | 3 | Pending |
+| CREDITS-02 | 3 | Pending |
+| DX-01 | 4 | Pending |
+| DX-02 | 4 | Pending |
+| DX-03 | 4 | Pending |
+| DX-04 | 4 | Pending |
+| DX-05 | 4 | Pending |
 
 ---
-*Last updated: 2026-02-06*
+*Last updated: 2025-02-06*

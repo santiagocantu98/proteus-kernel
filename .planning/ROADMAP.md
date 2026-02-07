@@ -1,0 +1,99 @@
+# Roadmap: @proteus/sdk
+
+## Overview
+
+This roadmap delivers a production TypeScript SDK for Proteus OS. We start with the type system and error handling foundation, then build core data operations (records, queries, relationships), add Kernel integrations (auth, credits), and finish with developer experience polish (npm packaging, docs, tests).
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3, 4): Planned milestone work
+- Decimal phases (e.g., 2.1): Urgent insertions (marked with INSERTED)
+
+- [ ] **Phase 1: Foundation** - Type system, error hierarchy, and operation modes
+- [ ] **Phase 2: Core Data Operations** - Records, queries, and relationships
+- [ ] **Phase 3: Kernel Integration** - Authentication and credits system
+- [ ] **Phase 4: Developer Experience** - npm packaging, documentation, and tests
+
+## Phase Details
+
+### Phase 1: Foundation
+**Goal**: Developers have a type-safe foundation with proper error handling and mode selection
+**Depends on**: Nothing (first phase)
+**Requirements**: TYPES-01, TYPES-02, TYPES-03, TYPES-04, TYPES-05, ERRORS-01, ERRORS-02, ERRORS-03, ERRORS-04, ERRORS-05, ERRORS-06, MODES-01, MODES-02, MODES-03, MODES-04
+**Success Criteria** (what must be TRUE):
+  1. Developer imports ProteusRecord and gets TypeScript autocomplete for all fields
+  2. Developer catches ProteusError and can discriminate by error type (NetworkError, AuthError, etc.)
+  3. Developer initializes SDK in dev mode and operations work without external connection
+  4. Developer initializes SDK in proteus mode and it attempts Kernel connection
+  5. Module ID validation rejects invalid formats with clear error message
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: Types and interfaces
+- [ ] 01-02: Error hierarchy
+- [ ] 01-03: Operation modes
+
+### Phase 2: Core Data Operations
+**Goal**: Developers can perform all CRUD operations on records and relationships
+**Depends on**: Phase 1
+**Requirements**: RECORDS-01, RECORDS-02, RECORDS-03, RECORDS-04, RECORDS-05, RECORDS-06, RECORDS-07, QUERY-01, QUERY-02, QUERY-03, QUERY-04, QUERY-05, RELATIONS-01, RELATIONS-02, RELATIONS-03
+**Success Criteria** (what must be TRUE):
+  1. Developer creates a record and it appears in storage with correct metadata (created_by_module, timestamps)
+  2. Developer queries records by primitive_type and gets paginated, sorted results
+  3. Developer updates record data and only modified fields change (MERGE behavior)
+  4. Developer creates relationship between records and can query it from either side
+  5. Developer writes to module_data namespace and SDK rejects writes to other modules' namespaces
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: Record CRUD operations
+- [ ] 02-02: Query engine
+- [ ] 02-03: Relationship management
+
+### Phase 3: Kernel Integration
+**Goal**: Developers can authenticate with Kernel and track credit usage
+**Depends on**: Phase 2
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, CREDITS-01, CREDITS-02
+**Success Criteria** (what must be TRUE):
+  1. Developer authenticates with module credentials and receives session
+  2. Developer can check credit balance before expensive operations
+  3. Developer can list credit transactions for billing/audit purposes
+  4. Developer can sign out and subsequent calls are rejected
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: Authentication flow
+- [ ] 03-02: Credits system
+
+### Phase 4: Developer Experience
+**Goal**: SDK is production-ready with documentation, tests, and npm packaging
+**Depends on**: Phase 3
+**Requirements**: DX-01, DX-02, DX-03, DX-04, DX-05
+**Success Criteria** (what must be TRUE):
+  1. Developer runs `npm install @proteus/sdk` and import works
+  2. Developer gets TypeScript autocomplete for all exported types and methods
+  3. Developer hovers over method and sees JSDoc description with examples
+  4. Developer reads README and can create first record within 5 minutes
+  5. Test suite runs with >80% coverage and all tests pass
+**Plans**: TBD
+
+Plans:
+- [ ] 04-01: npm packaging and exports
+- [ ] 04-02: JSDoc and README
+- [ ] 04-03: Test suite
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation | 0/3 | Not started | - |
+| 2. Core Data Operations | 0/3 | Not started | - |
+| 3. Kernel Integration | 0/2 | Not started | - |
+| 4. Developer Experience | 0/3 | Not started | - |
+
+---
+*Created: 2025-02-06*
