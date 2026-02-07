@@ -9,6 +9,7 @@ import type {
   TransactionParams,
   ToolDefinition,
 } from '../types'
+import { validateModuleId } from '../types/validation'
 import { NotSupportedError } from '../errors'
 
 interface ToolsOnlyConfig {
@@ -21,6 +22,11 @@ interface ToolsOnlyConfig {
  * Tools-only mode adapter
  * Own database + expose tools to ProteusBrain
  * Records operations are not supported - use your own storage
+ *
+ * Validates module ID format on construction. Module IDs must match
+ * the pattern `module:<lowercase_alphanumeric_underscore>`.
+ *
+ * @throws {ValidationError} If module ID format is invalid
  */
 export class ToolsOnlyAdapter extends BaseStorageAdapter {
   private moduleId: string
@@ -30,6 +36,10 @@ export class ToolsOnlyAdapter extends BaseStorageAdapter {
 
   constructor(config: ToolsOnlyConfig) {
     super()
+
+    // Validate module ID format during construction
+    validateModuleId(config.moduleId)
+
     this.moduleId = config.moduleId
     this.apiKey = config.apiKey
     this.toolsManifest = config.toolsManifest

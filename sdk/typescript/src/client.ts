@@ -8,6 +8,7 @@ import { RecordsResource } from './resources/records'
 import { AuthResource } from './resources/auth'
 import { CreditsResource } from './resources/credits'
 import { ConfigurationError, NotInitializedError } from './errors'
+// Note: Module ID validation is performed in ProteusAdapter and ToolsOnlyAdapter constructors
 
 /**
  * Proteus SDK client instance
@@ -83,16 +84,18 @@ export class Proteus {
  * })
  *
  * // Proteus mode (connected to Kernel)
+ * // Note: moduleId must match format "module:<name>" (e.g., "module:ghost")
  * const proteus = createProteus({
  *   mode: 'proteus',
- *   moduleId: 'ghost',
+ *   moduleId: 'module:ghost',
  *   apiKey: 'pk_xxx'
  * })
  *
  * // Tools-only mode (own DB, expose tools)
+ * // Note: moduleId must match format "module:<name>" (e.g., "module:external_crm")
  * const proteus = createProteus({
  *   mode: 'tools_only',
- *   moduleId: 'external-crm',
+ *   moduleId: 'module:external_crm',
  *   apiKey: 'pk_xxx',
  *   toolsManifest: { ... }
  * })

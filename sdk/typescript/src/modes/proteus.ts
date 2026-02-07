@@ -8,6 +8,7 @@ import type {
   CreditTransaction,
   TransactionParams,
 } from '../types'
+import { validateModuleId } from '../types/validation'
 import { NetworkError, errorFromResponse } from '../errors'
 
 interface ProteusConfig {
@@ -44,6 +45,11 @@ interface UserResponse {
 /**
  * Proteus mode adapter
  * Connects to Proteus Kernel API
+ *
+ * Validates module ID format on construction. Module IDs must match
+ * the pattern `module:<lowercase_alphanumeric_underscore>`.
+ *
+ * @throws {ValidationError} If module ID format is invalid
  */
 export class ProteusAdapter extends BaseStorageAdapter {
   private baseUrl: string
@@ -53,6 +59,10 @@ export class ProteusAdapter extends BaseStorageAdapter {
 
   constructor(config: ProteusConfig) {
     super()
+
+    // Validate module ID format during construction
+    validateModuleId(config.moduleId)
+
     this.moduleId = config.moduleId
     this.apiKey = config.apiKey
     this.baseUrl = config.kernelUrl ?? DEFAULT_KERNEL_URL
