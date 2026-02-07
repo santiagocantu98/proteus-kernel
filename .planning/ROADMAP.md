@@ -11,7 +11,7 @@ This roadmap delivers a production TypeScript SDK for Proteus OS. We start with 
 - Decimal phases (e.g., 2.1): Urgent insertions (marked with INSERTED)
 
 - [x] **Phase 1: Foundation** - Type system, error hierarchy, and operation modes
-- [ ] **Phase 2: Core Data Operations** - Records, queries, and relationships
+- [x] **Phase 2: Core Data Operations** - Records, queries, and relationships
 - [ ] **Phase 3: Kernel Integration** - Authentication and credits system
 - [ ] **Phase 4: Developer Experience** - npm packaging, documentation, and tests
 
@@ -47,12 +47,12 @@ Plans:
 **Plans**: 6 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — ProteusRecordsResource CRUD operations (TDD)
-- [ ] 02-02-PLAN.md — Query operations with filtering, pagination, sorting (TDD)
-- [ ] 02-03-PLAN.md — Module data namespace operations (TDD)
-- [ ] 02-04-PLAN.md — Relationship types and DevAdapter methods
-- [ ] 02-05-PLAN.md — RelationshipsResource (TDD)
-- [ ] 02-06-PLAN.md — Client integration and exports
+- [x] 02-01-PLAN.md — ProteusRecordsResource CRUD operations (TDD)
+- [x] 02-02-PLAN.md — Query operations with filtering, pagination, sorting (TDD)
+- [x] 02-03-PLAN.md — Module data namespace operations (TDD)
+- [x] 02-04-PLAN.md — Relationship types and DevAdapter methods
+- [x] 02-05-PLAN.md — RelationshipsResource (TDD)
+- [x] 02-06-PLAN.md — Client integration and exports
 
 ### Phase 3: Kernel Integration
 **Goal**: Developers can authenticate with Kernel and track credit usage
@@ -94,7 +94,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete | 2026-02-06 |
-| 2. Core Data Operations | 0/6 | In Progress | - |
+| 2. Core Data Operations | 6/6 | Complete | 2026-02-07 |
 | 3. Kernel Integration | 0/2 | Not started | - |
 | 4. Developer Experience | 0/3 | Not started | - |
 
