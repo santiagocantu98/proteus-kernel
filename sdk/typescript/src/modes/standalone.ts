@@ -7,7 +7,14 @@ import type {
   Session,
   CreditTransaction,
   TransactionParams,
+  ProteusRecord,
+  RecordCreate,
+  RecordUpdate,
+  Relationship,
+  RelationshipCreate,
 } from '../types'
+import type { ProteusQueryParams } from '../resources/proteus-records'
+import { NotSupportedError } from '../errors'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 interface StandaloneConfig {
@@ -21,6 +28,11 @@ interface StandaloneConfig {
  */
 export class StandaloneAdapter extends BaseStorageAdapter {
   private supabase: SupabaseClient | null = null
+  private _moduleId = 'module:standalone'
+
+  get moduleId(): string {
+    return this._moduleId
+  }
 
   constructor(private config: StandaloneConfig) {
     super()
@@ -188,5 +200,50 @@ export class StandaloneAdapter extends BaseStorageAdapter {
       createdAt: new Date(data.created_at as string),
       updatedAt: new Date(data.updated_at as string),
     }
+  }
+
+  // ProteusRecord operations - not yet implemented for standalone mode
+  async createProteusRecord(_params: RecordCreate): Promise<ProteusRecord> {
+    throw new NotSupportedError('createProteusRecord', 'standalone')
+  }
+
+  async getProteusRecord(_id: string): Promise<ProteusRecord | null> {
+    throw new NotSupportedError('getProteusRecord', 'standalone')
+  }
+
+  async listProteusRecords(_params?: ProteusQueryParams): Promise<ProteusRecord[]> {
+    throw new NotSupportedError('listProteusRecords', 'standalone')
+  }
+
+  async updateProteusRecord(_id: string, _update: RecordUpdate): Promise<ProteusRecord> {
+    throw new NotSupportedError('updateProteusRecord', 'standalone')
+  }
+
+  async deleteProteusRecord(_id: string): Promise<void> {
+    throw new NotSupportedError('deleteProteusRecord', 'standalone')
+  }
+
+  // Relationship operations - not yet implemented for standalone mode
+  async createRelationship(_params: RelationshipCreate): Promise<Relationship> {
+    throw new NotSupportedError('createRelationship', 'standalone')
+  }
+
+  async getRelationship(_id: string): Promise<Relationship | null> {
+    throw new NotSupportedError('getRelationship', 'standalone')
+  }
+
+  async listRelationships(_params?: {
+    record_id?: string
+    source_id?: string
+    target_id?: string
+    relationship_type?: string
+    limit?: number
+    offset?: number
+  }): Promise<Relationship[]> {
+    throw new NotSupportedError('listRelationships', 'standalone')
+  }
+
+  async deleteRelationship(_id: string): Promise<void> {
+    throw new NotSupportedError('deleteRelationship', 'standalone')
   }
 }

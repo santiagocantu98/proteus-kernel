@@ -5,6 +5,8 @@ import { StandaloneAdapter } from './modes/standalone'
 import { ProteusAdapter } from './modes/proteus'
 import { ToolsOnlyAdapter } from './modes/tools-only'
 import { RecordsResource } from './resources/records'
+import { ProteusRecordsResource } from './resources/proteus-records'
+import { RelationshipsResource } from './resources/relationships'
 import { AuthResource } from './resources/auth'
 import { CreditsResource } from './resources/credits'
 import { ConfigurationError, NotInitializedError } from './errors'
@@ -18,7 +20,54 @@ export class Proteus {
   private _initialized = false
 
   readonly mode: ProteusMode
+
+  /**
+   * Legacy records resource.
+   *
+   * Uses the original LegacyRecord structure. For new development,
+   * use `proteusRecords` which provides KERNEL_SCHEMA compliance.
+   *
+   * @deprecated Use `proteusRecords` for new development
+   */
   readonly records: RecordsResource
+
+  /**
+   * Records resource (KERNEL_SCHEMA compliant).
+   *
+   * Use this API for new development. Provides full ProteusRecord
+   * support with MERGE behavior, module_data namespacing, and
+   * proper type classification.
+   *
+   * @example
+   * ```typescript
+   * const record = await proteus.proteusRecords.create({
+   *   primitive_type: 'entity:person',
+   *   record_type: 'contact',
+   *   data: { name: 'Jane Doe', email: 'jane@example.com' }
+   * })
+   * ```
+   */
+  readonly proteusRecords: ProteusRecordsResource
+
+  /**
+   * Relationships resource.
+   *
+   * Create and query relationships between records.
+   *
+   * @example
+   * ```typescript
+   * await proteus.relationships.create({
+   *   source_id: personId,
+   *   target_id: companyId,
+   *   relationship_type: 'works_at',
+   *   data: { title: 'Engineer' }
+   * })
+   *
+   * const employment = await proteus.relationships.forRecord(personId)
+   * ```
+   */
+  readonly relationships: RelationshipsResource
+
   readonly auth: AuthResource
   readonly credits: CreditsResource
 
@@ -26,6 +75,8 @@ export class Proteus {
     this._adapter = adapter
     this.mode = mode
     this.records = new RecordsResource(adapter)
+    this.proteusRecords = new ProteusRecordsResource(adapter)
+    this.relationships = new RelationshipsResource(adapter)
     this.auth = new AuthResource(adapter)
     this.credits = new CreditsResource(adapter)
   }

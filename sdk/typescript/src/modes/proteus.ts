@@ -7,9 +7,15 @@ import type {
   Session,
   CreditTransaction,
   TransactionParams,
+  ProteusRecord,
+  RecordCreate,
+  RecordUpdate,
+  Relationship,
+  RelationshipCreate,
 } from '../types'
+import type { ProteusQueryParams } from '../resources/proteus-records'
 import { validateModuleId } from '../types/validation'
-import { NetworkError, errorFromResponse } from '../errors'
+import { NetworkError, errorFromResponse, NotSupportedError } from '../errors'
 
 interface ProteusConfig {
   moduleId: string
@@ -53,9 +59,13 @@ interface UserResponse {
  */
 export class ProteusAdapter extends BaseStorageAdapter {
   private baseUrl: string
-  private moduleId: string
+  private _moduleId: string
   private apiKey: string
   private accessToken: string | null = null
+
+  get moduleId(): string {
+    return this._moduleId
+  }
 
   constructor(config: ProteusConfig) {
     super()
@@ -63,7 +73,7 @@ export class ProteusAdapter extends BaseStorageAdapter {
     // Validate module ID format during construction
     validateModuleId(config.moduleId)
 
-    this.moduleId = config.moduleId
+    this._moduleId = config.moduleId
     this.apiKey = config.apiKey
     this.baseUrl = config.kernelUrl ?? DEFAULT_KERNEL_URL
   }
@@ -233,5 +243,50 @@ export class ProteusAdapter extends BaseStorageAdapter {
       createdAt: new Date(data.created_at as string),
       updatedAt: new Date(data.updated_at as string),
     }
+  }
+
+  // ProteusRecord operations - not yet implemented for proteus mode
+  async createProteusRecord(_params: RecordCreate): Promise<ProteusRecord> {
+    throw new NotSupportedError('createProteusRecord', 'proteus')
+  }
+
+  async getProteusRecord(_id: string): Promise<ProteusRecord | null> {
+    throw new NotSupportedError('getProteusRecord', 'proteus')
+  }
+
+  async listProteusRecords(_params?: ProteusQueryParams): Promise<ProteusRecord[]> {
+    throw new NotSupportedError('listProteusRecords', 'proteus')
+  }
+
+  async updateProteusRecord(_id: string, _update: RecordUpdate): Promise<ProteusRecord> {
+    throw new NotSupportedError('updateProteusRecord', 'proteus')
+  }
+
+  async deleteProteusRecord(_id: string): Promise<void> {
+    throw new NotSupportedError('deleteProteusRecord', 'proteus')
+  }
+
+  // Relationship operations - not yet implemented for proteus mode
+  async createRelationship(_params: RelationshipCreate): Promise<Relationship> {
+    throw new NotSupportedError('createRelationship', 'proteus')
+  }
+
+  async getRelationship(_id: string): Promise<Relationship | null> {
+    throw new NotSupportedError('getRelationship', 'proteus')
+  }
+
+  async listRelationships(_params?: {
+    record_id?: string
+    source_id?: string
+    target_id?: string
+    relationship_type?: string
+    limit?: number
+    offset?: number
+  }): Promise<Relationship[]> {
+    throw new NotSupportedError('listRelationships', 'proteus')
+  }
+
+  async deleteRelationship(_id: string): Promise<void> {
+    throw new NotSupportedError('deleteRelationship', 'proteus')
   }
 }

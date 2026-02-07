@@ -8,7 +8,13 @@ import type {
   CreditTransaction,
   TransactionParams,
   ToolDefinition,
+  ProteusRecord,
+  RecordCreate,
+  RecordUpdate,
+  Relationship,
+  RelationshipCreate,
 } from '../types'
+import type { ProteusQueryParams } from '../resources/proteus-records'
 import { validateModuleId } from '../types/validation'
 import { NotSupportedError } from '../errors'
 
@@ -29,10 +35,14 @@ interface ToolsOnlyConfig {
  * @throws {ValidationError} If module ID format is invalid
  */
 export class ToolsOnlyAdapter extends BaseStorageAdapter {
-  private moduleId: string
+  private _moduleId: string
   private apiKey: string
   private toolsManifest: Record<string, ToolDefinition>
   private registered = false
+
+  get moduleId(): string {
+    return this._moduleId
+  }
 
   constructor(config: ToolsOnlyConfig) {
     super()
@@ -40,7 +50,7 @@ export class ToolsOnlyAdapter extends BaseStorageAdapter {
     // Validate module ID format during construction
     validateModuleId(config.moduleId)
 
-    this.moduleId = config.moduleId
+    this._moduleId = config.moduleId
     this.apiKey = config.apiKey
     this.toolsManifest = config.toolsManifest
   }
@@ -154,5 +164,50 @@ export class ToolsOnlyAdapter extends BaseStorageAdapter {
 
   async getTransactions(_params?: TransactionParams): Promise<CreditTransaction[]> {
     return []
+  }
+
+  // ProteusRecord operations - not supported in tools_only mode
+  async createProteusRecord(_params: RecordCreate): Promise<ProteusRecord> {
+    throw new NotSupportedError('createProteusRecord', 'tools_only')
+  }
+
+  async getProteusRecord(_id: string): Promise<ProteusRecord | null> {
+    throw new NotSupportedError('getProteusRecord', 'tools_only')
+  }
+
+  async listProteusRecords(_params?: ProteusQueryParams): Promise<ProteusRecord[]> {
+    throw new NotSupportedError('listProteusRecords', 'tools_only')
+  }
+
+  async updateProteusRecord(_id: string, _update: RecordUpdate): Promise<ProteusRecord> {
+    throw new NotSupportedError('updateProteusRecord', 'tools_only')
+  }
+
+  async deleteProteusRecord(_id: string): Promise<void> {
+    throw new NotSupportedError('deleteProteusRecord', 'tools_only')
+  }
+
+  // Relationship operations - not supported in tools_only mode
+  async createRelationship(_params: RelationshipCreate): Promise<Relationship> {
+    throw new NotSupportedError('createRelationship', 'tools_only')
+  }
+
+  async getRelationship(_id: string): Promise<Relationship | null> {
+    throw new NotSupportedError('getRelationship', 'tools_only')
+  }
+
+  async listRelationships(_params?: {
+    record_id?: string
+    source_id?: string
+    target_id?: string
+    relationship_type?: string
+    limit?: number
+    offset?: number
+  }): Promise<Relationship[]> {
+    throw new NotSupportedError('listRelationships', 'tools_only')
+  }
+
+  async deleteRelationship(_id: string): Promise<void> {
+    throw new NotSupportedError('deleteRelationship', 'tools_only')
   }
 }
