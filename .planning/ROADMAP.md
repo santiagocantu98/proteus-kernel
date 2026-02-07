@@ -10,7 +10,7 @@ This roadmap delivers a production TypeScript SDK for Proteus OS. We start with 
 - Integer phases (1, 2, 3, 4): Planned milestone work
 - Decimal phases (e.g., 2.1): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Foundation** - Type system, error hierarchy, and operation modes
+- [x] **Phase 1: Foundation** - Type system, error hierarchy, and operation modes
 - [ ] **Phase 2: Core Data Operations** - Records, queries, and relationships
 - [ ] **Phase 3: Kernel Integration** - Authentication and credits system
 - [ ] **Phase 4: Developer Experience** - npm packaging, documentation, and tests
@@ -30,9 +30,9 @@ This roadmap delivers a production TypeScript SDK for Proteus OS. We start with 
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Core types and interfaces (ProteusRecord, primitives, validation)
-- [ ] 01-02-PLAN.md — Error hierarchy completion (aliases, type guards)
-- [ ] 01-03-PLAN.md — Operation modes with new types and module ID validation
+- [x] 01-01-PLAN.md — Core types and interfaces (ProteusRecord, primitives, validation)
+- [x] 01-02-PLAN.md — Error hierarchy completion (aliases, type guards)
+- [x] 01-03-PLAN.md — Operation modes with new types and module ID validation
 
 ### Phase 2: Core Data Operations
 **Goal**: Developers can perform all CRUD operations on records and relationships
@@ -90,7 +90,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/3 | Planned | - |
+| 1. Foundation | 3/3 | Complete | 2026-02-06 |
 | 2. Core Data Operations | 0/3 | Not started | - |
 | 3. Kernel Integration | 0/2 | Not started | - |
 | 4. Developer Experience | 0/3 | Not started | - |

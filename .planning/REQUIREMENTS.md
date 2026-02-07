@@ -4,11 +4,11 @@
 
 ### TYPES - Type System
 
-- [ ] **TYPES-01**: SDK exports ProteusRecord interface matching KERNEL_SCHEMA.md
-- [ ] **TYPES-02**: SDK exports 7 PrimitiveType literals (entity:person, entity:organization, entity:event, entity:item, entity:content, entity:transaction, entity:relationship)
-- [ ] **TYPES-03**: SDK exports Visibility type (module_only, brain_enabled, ecosystem, public)
-- [ ] **TYPES-04**: SDK exports Status type (draft, active, archived, deleted)
-- [ ] **TYPES-05**: SDK validates module ID format (^module:[a-z0-9_]+$)
+- [x] **TYPES-01**: SDK exports ProteusRecord interface matching KERNEL_SCHEMA.md
+- [x] **TYPES-02**: SDK exports 7 PrimitiveType literals (entity:person, entity:organization, entity:event, entity:item, entity:content, entity:transaction, entity:relationship)
+- [x] **TYPES-03**: SDK exports Visibility type (module_only, brain_enabled, ecosystem, public)
+- [x] **TYPES-04**: SDK exports Status type (draft, active, archived, deleted)
+- [x] **TYPES-05**: SDK validates module ID format (^module:[a-z0-9_]+$)
 
 ### RECORDS - Record Operations
 
@@ -47,19 +47,19 @@
 
 ### ERRORS - Error Handling
 
-- [ ] **ERRORS-01**: SDK provides typed error hierarchy (ProteusError base)
-- [ ] **ERRORS-02**: SDK throws NetworkError for connection issues
-- [ ] **ERRORS-03**: SDK throws AuthError for authentication failures
-- [ ] **ERRORS-04**: SDK throws ValidationError for invalid input
-- [ ] **ERRORS-05**: SDK throws PermissionError for unauthorized access
-- [ ] **ERRORS-06**: SDK throws RateLimitError with retry-after info
+- [x] **ERRORS-01**: SDK provides typed error hierarchy (ProteusError base)
+- [x] **ERRORS-02**: SDK throws NetworkError for connection issues
+- [x] **ERRORS-03**: SDK throws AuthError for authentication failures
+- [x] **ERRORS-04**: SDK throws ValidationError for invalid input
+- [x] **ERRORS-05**: SDK throws PermissionError for unauthorized access
+- [x] **ERRORS-06**: SDK throws RateLimitError with retry-after info
 
 ### MODES - Operation Modes
 
-- [ ] **MODES-01**: SDK supports dev mode with in-memory storage
-- [ ] **MODES-02**: SDK supports standalone mode with custom Supabase
-- [ ] **MODES-03**: SDK supports proteus mode connected to Kernel
-- [ ] **MODES-04**: SDK supports tools_only mode for tool exposure
+- [x] **MODES-01**: SDK supports dev mode with in-memory storage
+- [x] **MODES-02**: SDK supports standalone mode with custom Supabase
+- [x] **MODES-03**: SDK supports proteus mode connected to Kernel
+- [x] **MODES-04**: SDK supports tools_only mode for tool exposure
 
 ### DX - Developer Experience
 
@@ -89,21 +89,21 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TYPES-01 | 1 | Pending |
-| TYPES-02 | 1 | Pending |
-| TYPES-03 | 1 | Pending |
-| TYPES-04 | 1 | Pending |
-| TYPES-05 | 1 | Pending |
-| ERRORS-01 | 1 | Pending |
-| ERRORS-02 | 1 | Pending |
-| ERRORS-03 | 1 | Pending |
-| ERRORS-04 | 1 | Pending |
-| ERRORS-05 | 1 | Pending |
-| ERRORS-06 | 1 | Pending |
-| MODES-01 | 1 | Pending |
-| MODES-02 | 1 | Pending |
-| MODES-03 | 1 | Pending |
-| MODES-04 | 1 | Pending |
+| TYPES-01 | 1 | Complete |
+| TYPES-02 | 1 | Complete |
+| TYPES-03 | 1 | Complete |
+| TYPES-04 | 1 | Complete |
+| TYPES-05 | 1 | Complete |
+| ERRORS-01 | 1 | Complete |
+| ERRORS-02 | 1 | Complete |
+| ERRORS-03 | 1 | Complete |
+| ERRORS-04 | 1 | Complete |
+| ERRORS-05 | 1 | Complete |
+| ERRORS-06 | 1 | Complete |
+| MODES-01 | 1 | Complete |
+| MODES-02 | 1 | Complete |
+| MODES-03 | 1 | Complete |
+| MODES-04 | 1 | Complete |
 | RECORDS-01 | 2 | Pending |
 | RECORDS-02 | 2 | Pending |
 | RECORDS-03 | 2 | Pending |
@@ -131,4 +131,4 @@
 | DX-05 | 4 | Pending |
 
 ---
-*Last updated: 2025-02-06*
+*Last updated: 2026-02-06 — Phase 1 complete*
