@@ -390,6 +390,41 @@ export function isRetryable(error: unknown): boolean {
 }
 
 /**
+ * Check if error is an authentication error
+ */
+export function isAuthError(error: unknown): error is AuthenticationError {
+  return error instanceof AuthenticationError
+}
+
+/**
+ * Check if error is a validation error
+ */
+export function isValidationError(error: unknown): error is ValidationError {
+  return error instanceof ValidationError
+}
+
+/**
+ * Check if error is a network error
+ */
+export function isNetworkError(error: unknown): error is NetworkError {
+  return error instanceof NetworkError
+}
+
+/**
+ * Check if error is a permission error
+ */
+export function isPermissionError(error: unknown): error is PermissionDeniedError {
+  return error instanceof PermissionDeniedError
+}
+
+/**
+ * Check if error is a rate limit error
+ */
+export function isRateLimitError(error: unknown): error is RateLimitError {
+  return error instanceof RateLimitError
+}
+
+/**
  * Wrap unknown errors in ProteusError
  */
 export function wrapError(error: unknown): ProteusError {
