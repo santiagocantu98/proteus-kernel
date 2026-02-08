@@ -559,7 +559,21 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     return (data ?? []).map((d) => this.mapToRelationship(d))
   }
 
-  async deleteRelationship(_id: string): Promise<void> {
-    throw new NotSupportedError('deleteRelationship', 'standalone')
+  /**
+   * Delete a relationship (hard delete).
+   *
+   * Unlike ProteusRecords which use soft delete, relationships are permanently
+   * removed from the database. CASCADE foreign keys handle cleanup.
+   */
+  async deleteRelationship(id: string): Promise<void> {
+    // Set module context for RLS
+    await this.getClient().rpc('set_current_module', { module_id: this.moduleId })
+
+    const { error } = await this.getClient()
+      .from('relationships')
+      .delete()
+      .eq('id', id)
+
+    if (error) throw error
   }
 }
