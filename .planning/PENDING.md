@@ -10,26 +10,28 @@
 | Area | Status | Notes |
 |------|--------|-------|
 | SDK v0.1.0 | ✅ Complete | 12 plans, 278 tests, >80% coverage |
-| SDK Milestone 2 | ⏳ Pending | Dev mode improvements + Standalone adapter |
+| SDK v0.2.0 | ⏳ In Progress | Dual Mode (ECOS-05) |
+| SDK v0.3.0 | 📋 Planned | SQLite default + Tools manifest |
 | Kernel API | ⏳ Pending | Backend server doesn't exist yet |
 | Documentation | ⏳ Pending | Internal exists, external doesn't |
 
 ---
 
-## SDK Milestone 2 - Next Up
+## SDK v0.2.0 - Dual Mode (Current)
 
-### 1. Dev Mode Improvements
+### Phase 5: SQL Migrations (First)
 
-| Item | Priority | Status | Notes |
-|------|----------|--------|-------|
-| SQLite as default storage | HIGH | ⏳ | Currently in-memory, should persist like Firebase/Supabase |
-| In-memory as opt-in flag | HIGH | ⏳ | `createProteus({ mode: 'dev', inMemory: true })` |
-| Seed data system | MEDIUM | ⏳ | Pre-populate dev DB with sample records |
-| Reset command | LOW | ⏳ | Clear dev DB for fresh start |
+| Item | Status | Notes |
+|------|--------|-------|
+| proteus_records table | ⏳ | Match KERNEL_SCHEMA |
+| relationships table | ⏳ | Match KERNEL_SCHEMA |
+| RLS policies | ⏳ | Security rules for module isolation |
+| Setup guide | ⏳ | Step-by-step for dev's Supabase |
 
-**Why**: Devs expect data to persist between runs. In-memory is confusing default.
+**Output**: `sdk/typescript/migrations/` folder with SQL files
+**Why**: StandaloneAdapter needs tables to exist before it can use them.
 
-### 2. StandaloneAdapter Complete
+### Phase 6: StandaloneAdapter Complete (After migrations)
 
 | Operation | Status | Notes |
 |-----------|--------|-------|
@@ -41,24 +43,38 @@
 **File**: `sdk/typescript/src/modes/standalone.ts`
 **Why**: SDK Dual Mode (ECOS-05) requires same operations across all adapters.
 
-### 3. SQL Migrations for Standalone
+### Phase 7: ProteusAdapter Interface
 
 | Item | Status | Notes |
 |------|--------|-------|
-| proteus_records table | ⏳ | Match KERNEL_SCHEMA |
-| relationships table | ⏳ | Match KERNEL_SCHEMA |
-| RLS policies | ⏳ | Security rules |
-| Setup guide | ⏳ | Step-by-step for dev's Supabase |
+| HTTP fetch for ProteusRecord ops | ⏳ | Ready for Kernel API |
+| HTTP fetch for Relationship ops | ⏳ | Ready for Kernel API |
+| Error mapping | ⏳ | 404 → NotFoundError, etc. |
 
-**Output**: `sdk/typescript/migrations/` folder with SQL files
+**File**: `sdk/typescript/src/modes/proteus.ts`
+**Note**: Can't fully test until Kernel API exists, but interface will be ready.
 
-### 4. Tools Manifest (Brain Integration)
+---
+
+## SDK v0.3.0 - Deferred
+
+### SQLite Default for Dev Mode
+
+| Item | Priority | Status | Notes |
+|------|----------|--------|-------|
+| SQLite as default storage | HIGH | 📋 | Currently in-memory, should persist |
+| In-memory as opt-in flag | HIGH | 📋 | `createProteus({ mode: 'dev', inMemory: true })` |
+| Seed data system | MEDIUM | 📋 | Pre-populate dev DB with sample records |
+
+**Why deferred**: StandaloneAdapter is higher priority (enables ECOS-05 platform promise).
+
+### Tools Manifest (Brain Integration)
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Tools field in manifest | ⏳ | JSON schema for tool definitions |
-| SDK helper to register | ⏳ | `client.registerTool()` |
-| Documentation | ⏳ | How to create Brain-compatible tools |
+| Tools field in manifest | 📋 | JSON schema for tool definitions |
+| SDK helper to register | 📋 | `client.registerTool()` |
+| Documentation | 📋 | How to create Brain-compatible tools |
 
 **From**: ECOS-07 decision - tools are optional but incentivized
 
@@ -79,10 +95,6 @@
 | `GET /v1/relationships` | List relationships | `relationships.list()` |
 | `POST /v1/relationships` | Create relationship | `relationships.create()` |
 | `DELETE /v1/relationships/:id` | Delete relationship | `relationships.delete()` |
-| `GET /v1/credits/balance` | Get balance | `credits.getBalance()` |
-| `GET /v1/credits/transactions` | List transactions | `credits.getTransactions()` |
-
-**File**: `sdk/typescript/src/modes/proteus.ts` - Currently all ProteusRecord ops throw `NotSupportedError`
 
 **Separate Project**: Kernel API is its own project, not part of SDK milestone.
 
@@ -109,16 +121,6 @@
 | API Reference | HIGH | All methods with examples |
 | Mode comparison | MEDIUM | When to use dev/standalone/proteus |
 | Examples repo | MEDIUM | Real-world usage patterns |
-| Migration guide | LOW | Moving between modes |
-| Changelog | LOW | Version history |
-
-### Research Needed
-
-Best SDK documentation to study:
-- **Stripe**: Gold standard - clear, examples in multiple languages
-- **Supabase**: Interactive, shows request/response
-- **Prisma**: Guides + reference, searchable
-- **Twilio**: Step-by-step tutorials
 
 ---
 
@@ -141,26 +143,24 @@ Best SDK documentation to study:
 ## Execution Order
 
 ```
-NOW (SDK Milestone 2)
-├── 1. SQLite default for dev mode
-├── 2. StandaloneAdapter ProteusRecord ops
-├── 3. SQL migrations for standalone
-└── 4. Tools manifest system
+v0.2.0 (Current)
+├── Phase 5: SQL Migrations (create tables)
+├── Phase 6: StandaloneAdapter (use tables)
+└── Phase 7: ProteusAdapter Interface (ready for Kernel)
 
-NEXT (Kernel Project - separate)
-├── 5. Kernel API server (REST endpoints)
-├── 6. Supabase backend with KERNEL_SCHEMA
-└── 7. Auth flow for modules
+v0.3.0 (Next)
+├── SQLite default for dev mode
+└── Tools manifest for Brain
 
-THEN (SDK Milestone 3)
-├── 8. ProteusAdapter complete (uses Kernel API)
-└── 9. E2E tests against real Kernel
+Kernel Project (Separate)
+├── Kernel API server (REST endpoints)
+├── Supabase backend with KERNEL_SCHEMA
+└── Auth flow for modules
 
-PARALLEL (Documentation)
+Documentation (Parallel)
 ├── Research best SDK docs
 ├── Build docs site
-├── Write guides
-└── Create examples repo
+└── Write guides
 ```
 
 ---
@@ -171,14 +171,14 @@ PARALLEL (Documentation)
 # Check this file
 cat proteus-kernel/.planning/PENDING.md
 
+# Check roadmap
+cat proteus-kernel/.planning/ROADMAP.md
+
 # See adapter status
 grep -A5 "NotSupportedError" proteus-kernel/sdk/typescript/src/modes/*.ts
 
 # Run SDK tests
 cd proteus-kernel/sdk/typescript && npm test
-
-# Check coverage
-cd proteus-kernel/sdk/typescript && npm run test:coverage
 ```
 
 ---
