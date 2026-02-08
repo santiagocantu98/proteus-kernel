@@ -10,12 +10,12 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Milestone: v0.2.0 Dual Mode
-Phase: 5 complete, ready for Phase 6
-Plan: —
-Status: Phase 5 verified and complete
-Last activity: 2026-02-08 — Phase 5 SQL Migrations complete (2 plans, 7/7 must-haves verified)
+Phase: 6 of 3 (06-standaloneadapter-complete)
+Plan: 1 of 2 complete
+Status: In progress
+Last activity: 2026-02-08 — Completed 06-01-PLAN.md (ProteusRecord CRUD for StandaloneAdapter)
 
-Progress: [████░░░░░░░░] 33% (1/3 phases complete)
+Progress: [████░░░░░░░░] 38% (1/3 phases complete + 1/2 plans in phase 6)
 
 ## Previous Milestone: v0.1.0
 
@@ -50,6 +50,15 @@ Decisions from v0.2.0 Phase 05:
 | 05-02 | Document RLS customization options | Flexibility for different auth systems | Developers can integrate with Supabase Auth, Firebase, or custom auth |
 | 05-02 | 10-minute setup time goal | Developer experience priority | Faster time-to-value encourages standalone mode adoption |
 
+Decisions from v0.2.0 Phase 06:
+
+| Phase | Decision | Rationale | Impact |
+|-------|----------|-----------|---------|
+| 06-01 | Use crypto.randomUUID() for rec_ ID generation | Consistent with DevAdapter | Same ID format across all adapters |
+| 06-01 | JSONB filtering with ->> operator | Supabase PostgREST standard | Enables where clause filtering on nested data fields |
+| 06-01 | Always call set_current_module before queries | RLS policies require module context | Every StandaloneAdapter method sets context first |
+| 06-01 | Return null for missing records in getProteusRecord | Matches DevAdapter behavior | Callers must handle null checks |
+
 ### Pending Todos
 
 None yet.
@@ -61,6 +70,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-08T22:50:31Z
-Stopped at: Completed 05-02-PLAN.md (Migrations documentation for standalone mode)
+Last session: 2026-02-08T22:58:02Z
+Stopped at: Completed 06-01-PLAN.md (ProteusRecord CRUD for StandaloneAdapter)
 Resume file: None
