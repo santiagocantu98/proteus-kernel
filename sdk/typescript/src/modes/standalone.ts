@@ -306,8 +306,67 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     }
   }
 
-  async listProteusRecords(_params?: ProteusQueryParams): Promise<ProteusRecord[]> {
-    throw new NotSupportedError('listProteusRecords', 'standalone')
+  /**
+   * List ProteusRecords with filtering, sorting, and pagination.
+   *
+   * Supports primitive_type, record_type, where clause (JSONB filtering),
+   * orderBy/order (sorting), and limit/offset (pagination).
+   */
+  async listProteusRecords(params?: ProteusQueryParams): Promise<ProteusRecord[]> {
+    // Set module context for RLS
+    await this.getClient().rpc('set_current_module', { module_id: this.moduleId })
+
+    let query = this.getClient().from('proteus_records').select()
+
+    // Filter by primitive_type
+    if (params?.primitive_type) {
+      query = query.eq('primitive_type', params.primitive_type)
+    }
+
+    // Filter by record_type
+    if (params?.record_type) {
+      query = query.eq('record_type', params.record_type)
+    }
+
+    // Filter by data fields (where clause)
+    if (params?.where) {
+      for (const [key, value] of Object.entries(params.where)) {
+        // Handle dot notation for JSONB fields
+        // 'data.status' -> filter on data->>status
+        if (key.startsWith('data.')) {
+          const field = key.substring(5) // Remove 'data.' prefix
+          query = query.filter(`data->>${field}`, 'eq', value)
+        } else {
+          // Non-nested field
+          query = query.eq(key, value)
+        }
+      }
+    }
+
+    // Apply sorting
+    if (params?.orderBy) {
+      const orderBy = params.orderBy
+      const ascending = params.order !== 'desc'
+
+      // Handle dot notation for sorting on JSONB fields
+      if (orderBy.startsWith('data.')) {
+        const field = orderBy.substring(5) // Remove 'data.' prefix
+        // Use JSONB path for sorting
+        query = query.order(`data->${field}`, { ascending })
+      } else {
+        query = query.order(orderBy, { ascending })
+      }
+    }
+
+    // Apply pagination
+    const offset = params?.offset ?? 0
+    const limit = params?.limit ?? 100
+    query = query.range(offset, offset + limit - 1)
+
+    const { data, error } = await query
+
+    if (error) throw error
+    return (data ?? []).map((d) => this.mapToProteusRecord(d))
   }
 
   async updateProteusRecord(_id: string, _update: RecordUpdate): Promise<ProteusRecord> {
