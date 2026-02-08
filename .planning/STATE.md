@@ -11,11 +11,11 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 
 Milestone: v0.2.0 Dual Mode
 Phase: 6 of 3 (06-standaloneadapter-complete)
-Plan: 2 of 2 complete
+Plan: 3 of 3 complete
 Status: Phase complete
-Last activity: 2026-02-08 — Completed 06-02-PLAN.md (Relationship CRUD for StandaloneAdapter)
+Last activity: 2026-02-08 — Completed 06-03-PLAN.md (StandaloneAdapter Tests)
 
-Progress: [████████░░░░] 67% (2/3 phases complete)
+Progress: [████████████] 100% (3/3 phases complete)
 
 ## Previous Milestone: v0.1.0
 
@@ -61,6 +61,9 @@ Decisions from v0.2.0 Phase 06:
 | 06-02 | Hard delete for relationships | Simpler join records with CASCADE cleanup | deleteRelationship uses .delete() not status update |
 | 06-02 | Bidirectional queries with .or() filter | record_id must find source OR target | Uses Supabase .or() pattern for bidirectional search |
 | 06-02 | rel_ ID generation with crypto.randomUUID() | Consistent with DevAdapter | Same ID pattern across all adapters |
+| 06-03 | Tests skip automatically without credentials | CI-friendly integration tests | Uses describe.skipIf() pattern |
+| 06-03 | Hard delete cleanup in afterEach | Prevent test pollution | Raw Supabase client bypasses RLS |
+| 06-03 | Mirror DevAdapter test structure | Consistency and behavior parity verification | Same test descriptions and assertions |
 
 ### Pending Todos
 
@@ -73,6 +76,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-08T23:28:25Z
-Stopped at: Completed 06-02-PLAN.md (Relationship CRUD for StandaloneAdapter)
+Last session: 2026-02-08T23:34:59Z
+Stopped at: Completed 06-03-PLAN.md (StandaloneAdapter Tests) - Phase 06 complete
 Resume file: None
