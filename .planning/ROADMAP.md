@@ -13,17 +13,29 @@ This roadmap delivers SDK Dual Mode (ECOS-05) - enabling the same SDK code to wo
 - [x] **Phase 4: Developer Experience** - npm packaging, documentation, and tests
 
 ### v0.2.0 (Current)
-- [ ] **Phase 5: StandaloneAdapter Complete** - Full ProteusRecord and Relationship support
-- [ ] **Phase 6: SQL Migrations** - Supabase setup for standalone mode
+- [ ] **Phase 5: SQL Migrations** - Supabase schema for standalone mode
+- [ ] **Phase 6: StandaloneAdapter Complete** - Full ProteusRecord and Relationship support
 - [ ] **Phase 7: ProteusAdapter Interface** - HTTP endpoints ready for Kernel API
 
 ---
 
 ## Phase Details
 
-### Phase 5: StandaloneAdapter Complete
-**Goal**: StandaloneAdapter supports all ProteusRecord and Relationship operations identical to DevAdapter
+### Phase 5: SQL Migrations
+**Goal**: Create Supabase schema that developers can use for standalone mode
 **Depends on**: Phase 4
+**Requirements**: MIGRATE-01, MIGRATE-02, MIGRATE-03, MIGRATE-04
+**Success Criteria** (what must be TRUE):
+  1. SQL creates proteus_records table matching KERNEL_SCHEMA
+  2. SQL creates relationships table matching KERNEL_SCHEMA
+  3. RLS policies enforce module isolation (module can only see its own records)
+  4. Migration is idempotent (can run multiple times safely)
+  5. README explains step-by-step Supabase setup
+**Plans**: TBD (to be created with /gsd:plan-phase 5)
+
+### Phase 6: StandaloneAdapter Complete
+**Goal**: StandaloneAdapter supports all ProteusRecord and Relationship operations identical to DevAdapter
+**Depends on**: Phase 5 (needs tables to exist)
 **Requirements**: DUAL-01, DUAL-02, DUAL-03, DUAL-04, DUAL-05, DUAL-06, DUAL-07, DUAL-08
 **Success Criteria** (what must be TRUE):
   1. Developer creates ProteusRecord with `mode: 'standalone'` and it persists to their Supabase
@@ -31,17 +43,6 @@ This roadmap delivers SDK Dual Mode (ECOS-05) - enabling the same SDK code to wo
   3. Developer creates relationship between records and can query from either side
   4. All existing DevAdapter tests pass when run against StandaloneAdapter
   5. No breaking changes to dev mode
-**Plans**: TBD (to be created with /gsd:plan-phase 5)
-
-### Phase 6: SQL Migrations
-**Goal**: Developers can easily set up their own Supabase for standalone mode
-**Depends on**: Phase 5
-**Requirements**: MIGRATE-01, MIGRATE-02, MIGRATE-03, MIGRATE-04
-**Success Criteria** (what must be TRUE):
-  1. Developer runs migrations and tables are created matching KERNEL_SCHEMA
-  2. RLS policies enforce module isolation (module can only see its own records)
-  3. README explains step-by-step Supabase setup
-  4. Migration is idempotent (can run multiple times safely)
 **Plans**: TBD
 
 ### Phase 7: ProteusAdapter Interface
@@ -68,8 +69,8 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 2. Core Data Operations | 6/6 | ✓ Complete | 2026-02-07 |
 | 3. Kernel Integration | 2/2 | ✓ Complete | 2026-02-08 |
 | 4. Developer Experience | 3/3 | ✓ Complete | 2026-02-08 |
-| 5. StandaloneAdapter | 0/? | ○ Not started | — |
-| 6. SQL Migrations | 0/? | ○ Not started | — |
+| 5. SQL Migrations | 0/? | ○ Not started | — |
+| 6. StandaloneAdapter | 0/? | ○ Not started | — |
 | 7. ProteusAdapter Interface | 0/? | ○ Not started | — |
 
 ---

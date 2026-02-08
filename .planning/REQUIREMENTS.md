@@ -75,18 +75,18 @@ All v0.1.0 requirements completed. See MILESTONES.md for details.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DUAL-01 | 5 | Pending |
-| DUAL-02 | 5 | Pending |
-| DUAL-03 | 5 | Pending |
-| DUAL-04 | 5 | Pending |
-| DUAL-05 | 5 | Pending |
-| DUAL-06 | 5 | Pending |
-| DUAL-07 | 5 | Pending |
-| DUAL-08 | 5 | Pending |
-| MIGRATE-01 | 6 | Pending |
-| MIGRATE-02 | 6 | Pending |
-| MIGRATE-03 | 6 | Pending |
-| MIGRATE-04 | 6 | Pending |
+| MIGRATE-01 | 5 | Pending |
+| MIGRATE-02 | 5 | Pending |
+| MIGRATE-03 | 5 | Pending |
+| MIGRATE-04 | 5 | Pending |
+| DUAL-01 | 6 | Pending |
+| DUAL-02 | 6 | Pending |
+| DUAL-03 | 6 | Pending |
+| DUAL-04 | 6 | Pending |
+| DUAL-05 | 6 | Pending |
+| DUAL-06 | 6 | Pending |
+| DUAL-07 | 6 | Pending |
+| DUAL-08 | 6 | Pending |
 | PROTEUS-01 | 7 | Pending |
 | PROTEUS-02 | 7 | Pending |
 | PROTEUS-03 | 7 | Pending |
