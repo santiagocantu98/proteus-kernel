@@ -26,14 +26,14 @@ All v0.1.0 requirements completed. See MILESTONES.md for details.
 
 ### DUAL - SDK Dual Mode (ECOS-05)
 
-- [ ] **DUAL-01**: StandaloneAdapter supports createProteusRecord identical to DevAdapter
-- [ ] **DUAL-02**: StandaloneAdapter supports getProteusRecord identical to DevAdapter
-- [ ] **DUAL-03**: StandaloneAdapter supports listProteusRecords with same query params as DevAdapter
-- [ ] **DUAL-04**: StandaloneAdapter supports updateProteusRecord with MERGE behavior
-- [ ] **DUAL-05**: StandaloneAdapter supports deleteProteusRecord (soft delete)
-- [ ] **DUAL-06**: StandaloneAdapter supports createRelationship identical to DevAdapter
-- [ ] **DUAL-07**: StandaloneAdapter supports listRelationships with same filters as DevAdapter
-- [ ] **DUAL-08**: StandaloneAdapter supports deleteRelationship
+- [x] **DUAL-01**: StandaloneAdapter supports createProteusRecord identical to DevAdapter
+- [x] **DUAL-02**: StandaloneAdapter supports getProteusRecord identical to DevAdapter
+- [x] **DUAL-03**: StandaloneAdapter supports listProteusRecords with same query params as DevAdapter
+- [x] **DUAL-04**: StandaloneAdapter supports updateProteusRecord with MERGE behavior
+- [x] **DUAL-05**: StandaloneAdapter supports deleteProteusRecord (soft delete)
+- [x] **DUAL-06**: StandaloneAdapter supports createRelationship identical to DevAdapter
+- [x] **DUAL-07**: StandaloneAdapter supports listRelationships with same filters as DevAdapter
+- [x] **DUAL-08**: StandaloneAdapter supports deleteRelationship
 
 ### MIGRATE - SQL Migrations
 
@@ -79,14 +79,14 @@ All v0.1.0 requirements completed. See MILESTONES.md for details.
 | MIGRATE-02 | 5 | Complete |
 | MIGRATE-03 | 5 | Complete |
 | MIGRATE-04 | 5 | Complete |
-| DUAL-01 | 6 | Pending |
-| DUAL-02 | 6 | Pending |
-| DUAL-03 | 6 | Pending |
-| DUAL-04 | 6 | Pending |
-| DUAL-05 | 6 | Pending |
-| DUAL-06 | 6 | Pending |
-| DUAL-07 | 6 | Pending |
-| DUAL-08 | 6 | Pending |
+| DUAL-01 | 6 | Complete |
+| DUAL-02 | 6 | Complete |
+| DUAL-03 | 6 | Complete |
+| DUAL-04 | 6 | Complete |
+| DUAL-05 | 6 | Complete |
+| DUAL-06 | 6 | Complete |
+| DUAL-07 | 6 | Complete |
+| DUAL-08 | 6 | Complete |
 | PROTEUS-01 | 7 | Pending |
 | PROTEUS-02 | 7 | Pending |
 | PROTEUS-03 | 7 | Pending |

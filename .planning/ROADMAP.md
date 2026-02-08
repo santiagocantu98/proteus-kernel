@@ -14,7 +14,7 @@ This roadmap delivers SDK Dual Mode (ECOS-05) - enabling the same SDK code to wo
 
 ### v0.2.0 (Current)
 - [x] **Phase 5: SQL Migrations** - Supabase schema for standalone mode
-- [ ] **Phase 6: StandaloneAdapter Complete** - Full ProteusRecord and Relationship support
+- [x] **Phase 6: StandaloneAdapter Complete** - Full ProteusRecord and Relationship support
 - [ ] **Phase 7: ProteusAdapter Interface** - HTTP endpoints ready for Kernel API
 
 ---
@@ -48,9 +48,9 @@ Plans:
   5. No breaking changes to dev mode
 **Plans**: 3 plans
 Plans:
-- [ ] 06-01-PLAN.md — ProteusRecord CRUD (create, get, list, update, delete)
-- [ ] 06-02-PLAN.md — Relationship CRUD (create, get, list, delete)
-- [ ] 06-03-PLAN.md — StandaloneAdapter tests mirroring DevAdapter coverage
+- [x] 06-01-PLAN.md — ProteusRecord CRUD (create, get, list, update, delete)
+- [x] 06-02-PLAN.md — Relationship CRUD (create, get, list, delete)
+- [x] 06-03-PLAN.md — StandaloneAdapter tests mirroring DevAdapter coverage
 
 ### Phase 7: ProteusAdapter Interface
 **Goal**: ProteusAdapter has proper HTTP interface ready for Kernel API
@@ -77,7 +77,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 3. Kernel Integration | 2/2 | ✓ Complete | 2026-02-08 |
 | 4. Developer Experience | 3/3 | ✓ Complete | 2026-02-08 |
 | 5. SQL Migrations | 2/2 | ✓ Complete | 2026-02-08 |
-| 6. StandaloneAdapter | 0/3 | ○ Not started | — |
+| 6. StandaloneAdapter | 3/3 | ✓ Complete | 2026-02-08 |
 | 7. ProteusAdapter Interface | 0/? | ○ Not started | — |
 
 ---
