@@ -11,11 +11,11 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 
 Milestone: v0.2.0 Dual Mode
 Phase: 6 of 3 (06-standaloneadapter-complete)
-Plan: 1 of 2 complete
-Status: In progress
-Last activity: 2026-02-08 — Completed 06-01-PLAN.md (ProteusRecord CRUD for StandaloneAdapter)
+Plan: 2 of 2 complete
+Status: Phase complete
+Last activity: 2026-02-08 — Completed 06-02-PLAN.md (Relationship CRUD for StandaloneAdapter)
 
-Progress: [████░░░░░░░░] 38% (1/3 phases complete + 1/2 plans in phase 6)
+Progress: [████████░░░░] 67% (2/3 phases complete)
 
 ## Previous Milestone: v0.1.0
 
@@ -58,6 +58,9 @@ Decisions from v0.2.0 Phase 06:
 | 06-01 | JSONB filtering with ->> operator | Supabase PostgREST standard | Enables where clause filtering on nested data fields |
 | 06-01 | Always call set_current_module before queries | RLS policies require module context | Every StandaloneAdapter method sets context first |
 | 06-01 | Return null for missing records in getProteusRecord | Matches DevAdapter behavior | Callers must handle null checks |
+| 06-02 | Hard delete for relationships | Simpler join records with CASCADE cleanup | deleteRelationship uses .delete() not status update |
+| 06-02 | Bidirectional queries with .or() filter | record_id must find source OR target | Uses Supabase .or() pattern for bidirectional search |
+| 06-02 | rel_ ID generation with crypto.randomUUID() | Consistent with DevAdapter | Same ID pattern across all adapters |
 
 ### Pending Todos
 
@@ -70,6 +73,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-08T22:58:02Z
-Stopped at: Completed 06-01-PLAN.md (ProteusRecord CRUD for StandaloneAdapter)
+Last session: 2026-02-08T23:28:25Z
+Stopped at: Completed 06-02-PLAN.md (Relationship CRUD for StandaloneAdapter)
 Resume file: None
