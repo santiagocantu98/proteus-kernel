@@ -12,7 +12,7 @@ This roadmap delivers a production TypeScript SDK for Proteus OS. We start with 
 
 - [x] **Phase 1: Foundation** - Type system, error hierarchy, and operation modes
 - [x] **Phase 2: Core Data Operations** - Records, queries, and relationships
-- [ ] **Phase 3: Kernel Integration** - Authentication and credits system
+- [x] **Phase 3: Kernel Integration** - Authentication and credits system
 - [ ] **Phase 4: Developer Experience** - npm packaging, documentation, and tests
 
 ## Phase Details
@@ -63,11 +63,11 @@ Plans:
   2. Developer can check credit balance before expensive operations
   3. Developer can list credit transactions for billing/audit purposes
   4. Developer can sign out and subsequent calls are rejected
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 03-01: Authentication flow
-- [ ] 03-02: Credits system
+- [x] 03-01-PLAN.md — Authentication flow (authenticate, getSession, signOut)
+- [x] 03-02-PLAN.md — Credits system (getBalance, getTransactions, tests)
 
 ### Phase 4: Developer Experience
 **Goal**: SDK is production-ready with documentation, tests, and npm packaging
@@ -95,10 +95,11 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete | 2026-02-06 |
 | 2. Core Data Operations | 6/6 | Complete | 2026-02-07 |
-| 3. Kernel Integration | 0/2 | Not started | - |
+| 3. Kernel Integration | 2/2 | Complete | 2026-02-08 |
 | 4. Developer Experience | 0/3 | Not started | - |
 
 ---
 *Created: 2025-02-06*
 *Phase 1 planned: 2025-02-06*
 *Phase 2 planned: 2026-02-06*
+*Phase 3 planned: 2026-02-07*
