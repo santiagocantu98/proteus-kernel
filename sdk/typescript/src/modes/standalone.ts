@@ -440,13 +440,73 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     if (error) throw error
   }
 
-  // Relationship operations - not yet implemented for standalone mode
-  async createRelationship(_params: RelationshipCreate): Promise<Relationship> {
-    throw new NotSupportedError('createRelationship', 'standalone')
+  // Relationship operations
+  /**
+   * Create a relationship between two records in standalone mode.
+   *
+   * Sets module context via set_current_module RPC, generates rel_ ID,
+   * and persists to relationships table in developer's Supabase instance.
+   */
+  async createRelationship(params: RelationshipCreate): Promise<Relationship> {
+    // Set module context for RLS
+    await this.getClient().rpc('set_current_module', { module_id: this.moduleId })
+
+    // Generate unique relationship ID
+    const id = `rel_${crypto.randomUUID().replace(/-/g, '').slice(0, 26)}`
+
+    const { data, error } = await this.getClient()
+      .from('relationships')
+      .insert({
+        id,
+        source_id: params.source_id,
+        target_id: params.target_id,
+        relationship_type: params.relationship_type,
+        data: params.data ?? null,
+        created_by_module: this.moduleId,
+      })
+      .select()
+      .single()
+
+    if (error) throw error
+    return this.mapToRelationship(data)
   }
 
-  async getRelationship(_id: string): Promise<Relationship | null> {
-    throw new NotSupportedError('getRelationship', 'standalone')
+  /**
+   * Get a relationship by ID.
+   *
+   * Returns null for non-existent relationships (not throw).
+   */
+  async getRelationship(id: string): Promise<Relationship | null> {
+    // Set module context for RLS
+    await this.getClient().rpc('set_current_module', { module_id: this.moduleId })
+
+    const { data, error } = await this.getClient()
+      .from('relationships')
+      .select()
+      .eq('id', id)
+      .single()
+
+    if (error) {
+      if (error.code === 'PGRST116') return null // Not found
+      throw error
+    }
+
+    return this.mapToRelationship(data)
+  }
+
+  /**
+   * Map database row to Relationship with Date object for created_at.
+   */
+  private mapToRelationship(data: Record<string, unknown>): Relationship {
+    return {
+      id: data.id as string,
+      source_id: data.source_id as string,
+      target_id: data.target_id as string,
+      relationship_type: data.relationship_type as string,
+      data: data.data as Record<string, unknown> | undefined,
+      created_by_module: data.created_by_module as string,
+      created_at: new Date(data.created_at as string),
+    }
   }
 
   async listRelationships(_params?: {
