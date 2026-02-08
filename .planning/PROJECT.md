@@ -8,6 +8,16 @@ Production TypeScript SDK for Proteus OS that enables developers to create modul
 
 **Enable developers to build modules that read and write user data through a type-safe, well-documented API** — without needing to understand Kernel internals.
 
+## Current Milestone: v0.2.0 Dual Mode
+
+**Goal:** Make StandaloneAdapter fully functional with the same operations as DevAdapter, enabling SDK Dual Mode (ECOS-05).
+
+**Target features:**
+- StandaloneAdapter supports all ProteusRecord CRUD operations
+- StandaloneAdapter supports all Relationship operations
+- SQL migrations for developers to set up their own Supabase
+- ProteusAdapter interface ready for Kernel API (stubs with proper interface)
+
 ## Context
 
 Proteus OS is a platform where:
@@ -27,7 +37,7 @@ The SDK is the primary interface for module developers. It must be:
 All architecture decisions are documented in:
 - `proteus-OS/platform/SDK_ARCHITECTURE_MASTER.md` - Complete SDK design
 - `proteus-OS/platform/KERNEL_SCHEMA.md` - Database schema
-- `proteus-OS/platform/sdk-api.md` - TypeScript interfaces
+- `proteus-OS/platform/DECISIONS_CONSOLIDATION.md` - Single source of truth
 - `proteus-OS/platform/decisions/` - CSYN decision documents
 
 ## Key Architectural Decisions
@@ -45,16 +55,18 @@ All architecture decisions are documented in:
 - `data` - User facts (objective truth, any module can read)
 - `module_data` - Module opinions (namespaced, only owner can write)
 
-### Record Tracking
-- `created_by_module` - Who created the record
-- `modified_by_module` - Who last modified
-- `external_refs` - References to external platforms (LinkedIn, Salesforce, etc.)
+### SDK Dual Mode (ECOS-05)
+- Same code works with Kernel or standalone Supabase
+- Only config changes, API is identical
+- Rejected modules can still use SDK with own infrastructure
 
-### Visibility Levels
-- `module_only` - Only creating module can see
-- `brain_enabled` - AI Brain can access
-- `ecosystem` - Other modules can discover
-- `public` - Exposed externally
+### Adapter Status (after v0.1.0)
+| Mode | LegacyRecord | ProteusRecord | Relationships | Auth |
+|------|--------------|---------------|---------------|------|
+| `dev` | ✅ | ✅ | ✅ | ✅ Stub |
+| `standalone` | ✅ | ❌ | ❌ | ❌ |
+| `proteus` | ✅ | ❌ | ❌ | ✅ Stub |
+| `tools_only` | ❌ | ❌ | ❌ | ✅ Stub |
 
 ## Constraints
 
@@ -62,46 +74,35 @@ All architecture decisions are documented in:
 - Package name: `@proteus/sdk`
 - Must be publishable to npm (open source)
 - TypeScript with full type exports
-- Existing skeleton code needs updating to match new architecture
-- No breaking changes to Ghost module (already uses SDK)
-
-## Existing Code
-
-Skeleton SDK exists at `proteus-kernel/sdk/typescript/` with:
-- Basic types (simplified, needs updating)
-- Mode system (dev, standalone, proteus, tools_only)
-- Resource stubs (records, auth, credits)
-- Test setup with vitest
-- Build config with tsup
-
-The existing code needs to be updated to match `SDK_ARCHITECTURE_MASTER.md`.
+- No breaking changes to existing dev mode users
 
 ## Requirements
 
 ### Validated
 
-- Basic SDK structure exists (package.json, tsup, vitest)
-- Mode system concept proven (dev/standalone/proteus/tools_only)
-- TypeScript compilation working
+- ✓ Full ProteusRecord interface matching KERNEL_SCHEMA.md — v0.1.0
+- ✓ 7 primitive types with validation — v0.1.0
+- ✓ data vs module_data separation — v0.1.0
+- ✓ CRUD operations for records (dev mode) — v0.1.0
+- ✓ Relationship management (dev mode) — v0.1.0
+- ✓ Query builder with filters — v0.1.0
+- ✓ Error hierarchy (network, auth, validation, not found) — v0.1.0
+- ✓ Dev mode with in-memory storage — v0.1.0
+- ✓ 278 tests with >80% coverage — v0.1.0
+- ✓ npm publish ready — v0.1.0
 
 ### Active
 
-- [ ] Full ProteusRecord interface matching KERNEL_SCHEMA.md
-- [ ] 7 primitive types with validation
-- [ ] data vs module_data separation
-- [ ] CRUD operations for records
-- [ ] Relationship management
-- [ ] Query builder with filters
-- [ ] Auth integration with Kernel
-- [ ] Credits system integration
-- [ ] Error hierarchy (network, auth, validation, rate limit)
-- [ ] Retry logic with exponential backoff
-- [ ] Dev mode with in-memory storage
-- [ ] Comprehensive documentation
-- [ ] npm publish ready
+- [ ] StandaloneAdapter ProteusRecord CRUD
+- [ ] StandaloneAdapter Relationship operations
+- [ ] SQL migrations for standalone Supabase
+- [ ] ProteusAdapter interface ready for Kernel API
 
 ### Out of Scope
 
+- Kernel API server (separate project)
+- SQLite default for dev mode (deferred to v0.3.0)
+- Tools manifest for Brain (deferred to v0.3.0)
 - Field-level tracking (deferred to V1.2)
 - Local-first sync (future phase)
 - React/Vue bindings (separate packages)
@@ -111,22 +112,19 @@ The existing code needs to be updated to match `SDK_ARCHITECTURE_MASTER.md`.
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| ext → module_data | Clearer naming for module-specific data | CSYN-012 |
-| Eliminate synthetic | Redundant with created_by_module | CSYN-011 |
-| Eliminate is_shadow | SDK helper instead of DB column | CSYN-012 |
-| Record-level tracking | Simpler than field-level, V1.2 can add | SDK_ARCHITECTURE_MASTER |
-| Open source SDK | Industry standard, builds trust | — |
+| ext → module_data | Clearer naming for module-specific data | ✓ CSYN-012 |
+| Eliminate synthetic | Redundant with created_by_module | ✓ CSYN-011 |
+| SDK Dual Mode | ECOS-05: Rejected modules can still use SDK | — Pending |
+| StandaloneAdapter first | Can complete without Kernel API | — Pending |
+| Supabase for standalone | Matches what devs already use | — Pending |
 
 ## Success Looks Like
 
-1. A developer can `npm install @proteus/sdk`
-2. They can initialize with their module credentials
-3. They can create, read, update, delete records
-4. They can query records with filters
-5. They can create relationships between records
-6. All operations are type-safe with full autocomplete
-7. Errors are clear and actionable
-8. Documentation is self-sufficient
+1. Developer can use SDK with `mode: 'standalone'` and their own Supabase
+2. All ProteusRecord operations work identically to dev mode
+3. All Relationship operations work identically to dev mode
+4. SQL migrations are provided for easy Supabase setup
+5. Switching from standalone to proteus mode requires only config change
 
 ---
-*Last updated: 2026-02-06 after initialization*
+*Last updated: 2026-02-08 after v0.2.0 milestone start*

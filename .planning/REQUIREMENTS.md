@@ -1,134 +1,101 @@
 # Requirements: @proteus/sdk
 
-## v1 Requirements
+**Defined:** 2026-02-06
+**Core Value:** Enable developers to build modules that read and write user data through a type-safe, well-documented API
 
-### TYPES - Type System
+---
 
-- [x] **TYPES-01**: SDK exports ProteusRecord interface matching KERNEL_SCHEMA.md
-- [x] **TYPES-02**: SDK exports 7 PrimitiveType literals (entity:person, entity:organization, entity:event, entity:item, entity:content, entity:transaction, entity:relationship)
-- [x] **TYPES-03**: SDK exports Visibility type (module_only, brain_enabled, ecosystem, public)
-- [x] **TYPES-04**: SDK exports Status type (draft, active, archived, deleted)
-- [x] **TYPES-05**: SDK validates module ID format (^module:[a-z0-9_]+$)
+## v0.1.0 Requirements (Complete)
 
-### RECORDS - Record Operations
+All v0.1.0 requirements completed. See MILESTONES.md for details.
 
-- [ ] **RECORDS-01**: Developer can create a record with primitive_type, record_type, and data
-- [ ] **RECORDS-02**: Developer can read a record by ID
-- [ ] **RECORDS-03**: Developer can update record data with MERGE behavior (not overwrite)
-- [ ] **RECORDS-04**: Developer can update module_data in their own namespace only
-- [ ] **RECORDS-05**: Developer can delete a record (soft delete via status)
-- [ ] **RECORDS-06**: SDK automatically sets created_by_module on create
-- [ ] **RECORDS-07**: SDK automatically updates modified_by_module and modified_at on data updates
+### Summary
+- ✓ TYPES-01 to TYPES-05: Type system complete
+- ✓ ERRORS-01 to ERRORS-06: Error handling complete
+- ✓ MODES-01 to MODES-04: Mode system complete
+- ✓ RECORDS-01 to RECORDS-07: Record operations complete (dev mode)
+- ✓ QUERY-01 to QUERY-05: Query operations complete (dev mode)
+- ✓ RELATIONS-01 to RELATIONS-03: Relationships complete (dev mode)
+- ✓ AUTH-01 to AUTH-03: Authentication stubs complete
+- ✓ CREDITS-01 to CREDITS-02: Credits stubs complete
+- ✓ DX-01 to DX-05: Developer experience complete
 
-### QUERY - Query Operations
+---
 
-- [ ] **QUERY-01**: Developer can query records by primitive_type
-- [ ] **QUERY-02**: Developer can query records by record_type
-- [ ] **QUERY-03**: Developer can filter records by data fields
-- [ ] **QUERY-04**: Developer can paginate results (limit, offset)
-- [ ] **QUERY-05**: Developer can sort results by field
+## v0.2.0 Requirements (Current Milestone)
 
-### RELATIONS - Relationship Management
+### DUAL - SDK Dual Mode (ECOS-05)
 
-- [ ] **RELATIONS-01**: Developer can create a relationship between two records
-- [ ] **RELATIONS-02**: Developer can query relationships by record ID
-- [ ] **RELATIONS-03**: Developer can delete a relationship
+- [ ] **DUAL-01**: StandaloneAdapter supports createProteusRecord identical to DevAdapter
+- [ ] **DUAL-02**: StandaloneAdapter supports getProteusRecord identical to DevAdapter
+- [ ] **DUAL-03**: StandaloneAdapter supports listProteusRecords with same query params as DevAdapter
+- [ ] **DUAL-04**: StandaloneAdapter supports updateProteusRecord with MERGE behavior
+- [ ] **DUAL-05**: StandaloneAdapter supports deleteProteusRecord (soft delete)
+- [ ] **DUAL-06**: StandaloneAdapter supports createRelationship identical to DevAdapter
+- [ ] **DUAL-07**: StandaloneAdapter supports listRelationships with same filters as DevAdapter
+- [ ] **DUAL-08**: StandaloneAdapter supports deleteRelationship
 
-### AUTH - Authentication
+### MIGRATE - SQL Migrations
 
-- [ ] **AUTH-01**: SDK can authenticate with Kernel using module credentials
-- [ ] **AUTH-02**: SDK can get current user session
-- [ ] **AUTH-03**: SDK can sign out
+- [ ] **MIGRATE-01**: SQL migration creates proteus_records table matching KERNEL_SCHEMA
+- [ ] **MIGRATE-02**: SQL migration creates relationships table matching KERNEL_SCHEMA
+- [ ] **MIGRATE-03**: SQL migration includes RLS policies for module isolation
+- [ ] **MIGRATE-04**: Migration README explains setup steps for Supabase
 
-### CREDITS - Credits System
+### PROTEUS - ProteusAdapter Interface
 
-- [ ] **CREDITS-01**: Developer can check credit balance
-- [ ] **CREDITS-02**: Developer can list credit transactions
+- [ ] **PROTEUS-01**: ProteusAdapter has proper HTTP endpoints for all ProteusRecord operations
+- [ ] **PROTEUS-02**: ProteusAdapter has proper HTTP endpoints for all Relationship operations
+- [ ] **PROTEUS-03**: ProteusAdapter error handling maps API errors to SDK error types
 
-### ERRORS - Error Handling
+---
 
-- [x] **ERRORS-01**: SDK provides typed error hierarchy (ProteusError base)
-- [x] **ERRORS-02**: SDK throws NetworkError for connection issues
-- [x] **ERRORS-03**: SDK throws AuthError for authentication failures
-- [x] **ERRORS-04**: SDK throws ValidationError for invalid input
-- [x] **ERRORS-05**: SDK throws PermissionError for unauthorized access
-- [x] **ERRORS-06**: SDK throws RateLimitError with retry-after info
+## v0.3.0 Requirements (Deferred)
 
-### MODES - Operation Modes
+- **SQLITE-01**: DevAdapter uses SQLite by default instead of in-memory
+- **SQLITE-02**: DevAdapter supports inMemory: true flag for explicit in-memory mode
+- **TOOLS-01**: SDK supports tools field in module manifest
+- **TOOLS-02**: SDK provides helper to register tools for Brain
 
-- [x] **MODES-01**: SDK supports dev mode with in-memory storage
-- [x] **MODES-02**: SDK supports standalone mode with custom Supabase
-- [x] **MODES-03**: SDK supports proteus mode connected to Kernel
-- [x] **MODES-04**: SDK supports tools_only mode for tool exposure
-
-### DX - Developer Experience
-
-- [ ] **DX-01**: SDK is installable via npm install @proteus/sdk
-- [ ] **DX-02**: SDK exports all types for TypeScript autocomplete
-- [ ] **DX-03**: SDK provides JSDoc comments for all public methods
-- [ ] **DX-04**: SDK includes README with quick start guide
-- [ ] **DX-05**: SDK has >80% test coverage
-
-## v2 Requirements (Deferred)
-
-- Field-level change tracking
-- Conflict detection hooks
-- Cross-module permission system
-- Record history table
-- React/Vue bindings
-- CLI tool
+---
 
 ## Out of Scope
 
-- Local-first sync — Future phase, not v1
-- E2E encryption — Requires key management design
-- Multi-tenant SaaS features — Module developer responsibility
-- UI components — SDK is data layer only
+| Feature | Reason |
+|---------|--------|
+| Kernel API server | Separate project (proteus-kernel/server) |
+| Field-level tracking | Deferred to v1.2 |
+| Local-first sync | Future phase |
+| React/Vue bindings | Separate packages |
+| CLI tool | Separate package |
+
+---
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TYPES-01 | 1 | Complete |
-| TYPES-02 | 1 | Complete |
-| TYPES-03 | 1 | Complete |
-| TYPES-04 | 1 | Complete |
-| TYPES-05 | 1 | Complete |
-| ERRORS-01 | 1 | Complete |
-| ERRORS-02 | 1 | Complete |
-| ERRORS-03 | 1 | Complete |
-| ERRORS-04 | 1 | Complete |
-| ERRORS-05 | 1 | Complete |
-| ERRORS-06 | 1 | Complete |
-| MODES-01 | 1 | Complete |
-| MODES-02 | 1 | Complete |
-| MODES-03 | 1 | Complete |
-| MODES-04 | 1 | Complete |
-| RECORDS-01 | 2 | Complete |
-| RECORDS-02 | 2 | Complete |
-| RECORDS-03 | 2 | Complete |
-| RECORDS-04 | 2 | Complete |
-| RECORDS-05 | 2 | Complete |
-| RECORDS-06 | 2 | Complete |
-| RECORDS-07 | 2 | Complete |
-| QUERY-01 | 2 | Complete |
-| QUERY-02 | 2 | Complete |
-| QUERY-03 | 2 | Complete |
-| QUERY-04 | 2 | Complete |
-| QUERY-05 | 2 | Complete |
-| RELATIONS-01 | 2 | Complete |
-| RELATIONS-02 | 2 | Complete |
-| RELATIONS-03 | 2 | Complete |
-| AUTH-01 | 3 | Complete |
-| AUTH-02 | 3 | Complete |
-| AUTH-03 | 3 | Complete |
-| CREDITS-01 | 3 | Complete |
-| CREDITS-02 | 3 | Complete |
-| DX-01 | 4 | Complete |
-| DX-02 | 4 | Complete |
-| DX-03 | 4 | Complete |
-| DX-04 | 4 | Complete |
-| DX-05 | 4 | Complete |
+| DUAL-01 | 5 | Pending |
+| DUAL-02 | 5 | Pending |
+| DUAL-03 | 5 | Pending |
+| DUAL-04 | 5 | Pending |
+| DUAL-05 | 5 | Pending |
+| DUAL-06 | 5 | Pending |
+| DUAL-07 | 5 | Pending |
+| DUAL-08 | 5 | Pending |
+| MIGRATE-01 | 6 | Pending |
+| MIGRATE-02 | 6 | Pending |
+| MIGRATE-03 | 6 | Pending |
+| MIGRATE-04 | 6 | Pending |
+| PROTEUS-01 | 7 | Pending |
+| PROTEUS-02 | 7 | Pending |
+| PROTEUS-03 | 7 | Pending |
+
+**Coverage:**
+- v0.2.0 requirements: 15 total
+- Mapped to phases: 15
+- Unmapped: 0 ✓
 
 ---
-*Last updated: 2026-02-08 — All phases complete! v1.0 milestone achieved*
+*Requirements defined: 2026-02-06*
+*Last updated: 2026-02-08 after v0.2.0 milestone start*
