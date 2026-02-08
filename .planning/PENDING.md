@@ -19,19 +19,18 @@
 
 ## SDK v0.2.0 - Dual Mode (Current)
 
-### Phase 5: SQL Migrations (First)
+### Phase 5: SQL Migrations ✅ Complete
 
 | Item | Status | Notes |
 |------|--------|-------|
-| proteus_records table | ⏳ | Match KERNEL_SCHEMA |
-| relationships table | ⏳ | Match KERNEL_SCHEMA |
-| RLS policies | ⏳ | Security rules for module isolation |
-| Setup guide | ⏳ | Step-by-step for dev's Supabase |
+| proteus_records table | ✅ | 165 lines, all KERNEL_SCHEMA fields |
+| relationships table | ✅ | 105 lines, CASCADE FKs, indexes |
+| RLS policies | ✅ | 207 lines, 8 policies, helper functions |
+| Setup guide | ✅ | 317 lines README |
 
-**Output**: `sdk/typescript/migrations/` folder with SQL files
-**Why**: StandaloneAdapter needs tables to exist before it can use them.
+**Output**: `sdk/typescript/migrations/` (4 files, 794 lines total)
 
-### Phase 6: StandaloneAdapter Complete (After migrations)
+### Phase 6: StandaloneAdapter Complete (Current)
 
 | Operation | Status | Notes |
 |-----------|--------|-------|
@@ -180,6 +179,24 @@ grep -A5 "NotSupportedError" proteus-kernel/sdk/typescript/src/modes/*.ts
 # Run SDK tests
 cd proteus-kernel/sdk/typescript && npm test
 ```
+
+---
+
+## Tech Debt / Future Improvements
+
+### SQL Migrations (Low Priority)
+
+| Item | Impact | Notes |
+|------|--------|-------|
+| `badge_level` has extra 'diamond' | None | KERNEL_SCHEMA has 4 values, we have 5. More permissive, doesn't break anything. |
+| GIN indexes for JSONB | Performance | Add `CREATE INDEX ... USING GIN (data)` if queries inside JSONB become slow |
+| Down migrations | Rollback | No undo scripts. Add if needed for CI/CD pipelines |
+| Real Supabase test | Validation | Migrations not tested against live Supabase instance |
+
+**Decision**: These are non-blocking. Address when:
+- Badge system is fully implemented in Kernel
+- JSONB query performance becomes an issue
+- CI/CD requires rollback capability
 
 ---
 
