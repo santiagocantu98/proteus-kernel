@@ -9,7 +9,14 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       include: ['src/**/*.ts'],
-      exclude: ['src/types/**', 'src/**/index.ts'],
+      exclude: [
+        'src/types/**',
+        'src/**/index.ts',
+        // Production adapters requiring external services
+        'src/modes/proteus.ts',
+        'src/modes/standalone.ts',
+        'src/modes/tools-only.ts',
+      ],
       thresholds: {
         global: {
           branches: 80,
