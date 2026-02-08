@@ -509,7 +509,13 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     }
   }
 
-  async listRelationships(_params?: {
+  /**
+   * List relationships with filtering and pagination.
+   *
+   * Supports filtering by record_id (either direction), source_id, target_id,
+   * relationship_type, and pagination with limit/offset.
+   */
+  async listRelationships(params?: {
     record_id?: string
     source_id?: string
     target_id?: string
@@ -517,7 +523,40 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     limit?: number
     offset?: number
   }): Promise<Relationship[]> {
-    throw new NotSupportedError('listRelationships', 'standalone')
+    // Set module context for RLS
+    await this.getClient().rpc('set_current_module', { module_id: this.moduleId })
+
+    let query = this.getClient().from('relationships').select()
+
+    // Filter by record_id (either source OR target)
+    if (params?.record_id) {
+      query = query.or(`source_id.eq.${params.record_id},target_id.eq.${params.record_id}`)
+    }
+
+    // Filter by source_id
+    if (params?.source_id) {
+      query = query.eq('source_id', params.source_id)
+    }
+
+    // Filter by target_id
+    if (params?.target_id) {
+      query = query.eq('target_id', params.target_id)
+    }
+
+    // Filter by relationship_type
+    if (params?.relationship_type) {
+      query = query.eq('relationship_type', params.relationship_type)
+    }
+
+    // Apply pagination
+    const offset = params?.offset ?? 0
+    const limit = params?.limit ?? 100
+    query = query.range(offset, offset + limit - 1)
+
+    const { data, error } = await query
+
+    if (error) throw error
+    return (data ?? []).map((d) => this.mapToRelationship(d))
   }
 
   async deleteRelationship(_id: string): Promise<void> {
