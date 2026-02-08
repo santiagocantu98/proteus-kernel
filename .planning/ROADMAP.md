@@ -13,7 +13,7 @@ This roadmap delivers SDK Dual Mode (ECOS-05) - enabling the same SDK code to wo
 - [x] **Phase 4: Developer Experience** - npm packaging, documentation, and tests
 
 ### v0.2.0 (Current)
-- [ ] **Phase 5: SQL Migrations** - Supabase schema for standalone mode
+- [x] **Phase 5: SQL Migrations** - Supabase schema for standalone mode
 - [ ] **Phase 6: StandaloneAdapter Complete** - Full ProteusRecord and Relationship support
 - [ ] **Phase 7: ProteusAdapter Interface** - HTTP endpoints ready for Kernel API
 
@@ -31,7 +31,10 @@ This roadmap delivers SDK Dual Mode (ECOS-05) - enabling the same SDK code to wo
   3. RLS policies enforce module isolation (module can only see its own records)
   4. Migration is idempotent (can run multiple times safely)
   5. README explains step-by-step Supabase setup
-**Plans**: TBD (to be created with /gsd:plan-phase 5)
+**Plans**: 2 plans
+Plans:
+- [x] 05-01-PLAN.md — SQL schema files (proteus_records, relationships, RLS policies)
+- [x] 05-02-PLAN.md — README documentation for Supabase setup
 
 ### Phase 6: StandaloneAdapter Complete
 **Goal**: StandaloneAdapter supports all ProteusRecord and Relationship operations identical to DevAdapter
@@ -69,7 +72,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 2. Core Data Operations | 6/6 | ✓ Complete | 2026-02-07 |
 | 3. Kernel Integration | 2/2 | ✓ Complete | 2026-02-08 |
 | 4. Developer Experience | 3/3 | ✓ Complete | 2026-02-08 |
-| 5. SQL Migrations | 0/? | ○ Not started | — |
+| 5. SQL Migrations | 2/2 | ✓ Complete | 2026-02-08 |
 | 6. StandaloneAdapter | 0/? | ○ Not started | — |
 | 7. ProteusAdapter Interface | 0/? | ○ Not started | — |
 

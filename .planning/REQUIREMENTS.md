@@ -37,10 +37,10 @@ All v0.1.0 requirements completed. See MILESTONES.md for details.
 
 ### MIGRATE - SQL Migrations
 
-- [ ] **MIGRATE-01**: SQL migration creates proteus_records table matching KERNEL_SCHEMA
-- [ ] **MIGRATE-02**: SQL migration creates relationships table matching KERNEL_SCHEMA
-- [ ] **MIGRATE-03**: SQL migration includes RLS policies for module isolation
-- [ ] **MIGRATE-04**: Migration README explains setup steps for Supabase
+- [x] **MIGRATE-01**: SQL migration creates proteus_records table matching KERNEL_SCHEMA
+- [x] **MIGRATE-02**: SQL migration creates relationships table matching KERNEL_SCHEMA
+- [x] **MIGRATE-03**: SQL migration includes RLS policies for module isolation
+- [x] **MIGRATE-04**: Migration README explains setup steps for Supabase
 
 ### PROTEUS - ProteusAdapter Interface
 
@@ -75,10 +75,10 @@ All v0.1.0 requirements completed. See MILESTONES.md for details.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| MIGRATE-01 | 5 | Pending |
-| MIGRATE-02 | 5 | Pending |
-| MIGRATE-03 | 5 | Pending |
-| MIGRATE-04 | 5 | Pending |
+| MIGRATE-01 | 5 | Complete |
+| MIGRATE-02 | 5 | Complete |
+| MIGRATE-03 | 5 | Complete |
+| MIGRATE-04 | 5 | Complete |
 | DUAL-01 | 6 | Pending |
 | DUAL-02 | 6 | Pending |
 | DUAL-03 | 6 | Pending |
