@@ -222,13 +222,88 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     }
   }
 
-  // ProteusRecord operations - not yet implemented for standalone mode
-  async createProteusRecord(_params: RecordCreate): Promise<ProteusRecord> {
-    throw new NotSupportedError('createProteusRecord', 'standalone')
+  // ProteusRecord operations
+  /**
+   * Create a new ProteusRecord in standalone mode.
+   *
+   * Sets module context via set_current_module RPC, generates rec_ ID,
+   * and persists to proteus_records table in developer's Supabase instance.
+   */
+  async createProteusRecord(params: RecordCreate): Promise<ProteusRecord> {
+    // Set module context for RLS
+    await this.getClient().rpc('set_current_module', { module_id: this.moduleId })
+
+    // Generate unique record ID
+    const id = `rec_${crypto.randomUUID().replace(/-/g, '').slice(0, 26)}`
+
+    const now = new Date().toISOString()
+
+    const { data, error } = await this.getClient()
+      .from('proteus_records')
+      .insert({
+        id,
+        organization_id: 'org_standalone',
+        primitive_type: params.primitive_type,
+        record_type: params.record_type,
+        data: params.data,
+        module_data: {},
+        created_by_module: this.moduleId,
+        modified_by_module: null,
+        external_refs: params.external_refs ?? [],
+        visibility: params.visibility ?? 'module_only',
+        status: params.status ?? 'active',
+        created_at: now,
+        modified_at: now,
+      })
+      .select()
+      .single()
+
+    if (error) throw error
+    return this.mapToProteusRecord(data)
   }
 
-  async getProteusRecord(_id: string): Promise<ProteusRecord | null> {
-    throw new NotSupportedError('getProteusRecord', 'standalone')
+  /**
+   * Get a ProteusRecord by ID.
+   *
+   * Returns null for non-existent records (not throw).
+   */
+  async getProteusRecord(id: string): Promise<ProteusRecord | null> {
+    // Set module context for RLS
+    await this.getClient().rpc('set_current_module', { module_id: this.moduleId })
+
+    const { data, error } = await this.getClient()
+      .from('proteus_records')
+      .select()
+      .eq('id', id)
+      .single()
+
+    if (error) {
+      if (error.code === 'PGRST116') return null // Not found
+      throw error
+    }
+
+    return this.mapToProteusRecord(data)
+  }
+
+  /**
+   * Map database row to ProteusRecord with Date objects for timestamps.
+   */
+  private mapToProteusRecord(data: Record<string, unknown>): ProteusRecord {
+    return {
+      id: data.id as string,
+      organization_id: data.organization_id as string,
+      primitive_type: data.primitive_type as ProteusRecord['primitive_type'],
+      record_type: data.record_type as string,
+      data: data.data as Record<string, unknown>,
+      module_data: (data.module_data as Record<string, Record<string, unknown>>) ?? {},
+      created_by_module: data.created_by_module as string,
+      modified_by_module: data.modified_by_module as string | null,
+      external_refs: (data.external_refs as ProteusRecord['external_refs']) ?? [],
+      visibility: data.visibility as ProteusRecord['visibility'],
+      status: data.status as ProteusRecord['status'],
+      created_at: new Date(data.created_at as string),
+      modified_at: new Date(data.modified_at as string),
+    }
   }
 
   async listProteusRecords(_params?: ProteusQueryParams): Promise<ProteusRecord[]> {
