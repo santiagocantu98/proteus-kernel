@@ -103,6 +103,14 @@ export class RelationshipsResource {
    *
    * @param id - Relationship ID (format: rel_<ulid>)
    * @returns The Relationship or null if not found
+   *
+   * @example
+   * ```typescript
+   * const rel = await relationships.get('rel_abc123')
+   * if (rel) {
+   *   console.log(`${rel.source_id} -> ${rel.target_id}`)
+   * }
+   * ```
    */
   async get(id: string): Promise<Relationship | null> {
     return this.adapter.getRelationship(id);
@@ -114,6 +122,18 @@ export class RelationshipsResource {
    * @param id - Relationship ID (format: rel_<ulid>)
    * @returns The Relationship
    * @throws {NotFoundError} If relationship doesn't exist
+   *
+   * @example
+   * ```typescript
+   * try {
+   *   const rel = await relationships.getOrThrow('rel_abc123')
+   *   console.log(rel.relationship_type)
+   * } catch (error) {
+   *   if (error instanceof NotFoundError) {
+   *     console.log('Relationship not found')
+   *   }
+   * }
+   * ```
    */
   async getOrThrow(id: string): Promise<Relationship> {
     const rel = await this.get(id);

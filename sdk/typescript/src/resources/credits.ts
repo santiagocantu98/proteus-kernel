@@ -27,10 +27,12 @@ export class CreditsResource {
   constructor(private adapter: StorageAdapter) {}
 
   /**
-   * Get current credit balance
+   * Get current credit balance.
    *
    * Uses a 30-second cache to minimize API calls. For fresh data,
    * use `getBalanceFresh()` or call `clearCache()` first.
+   *
+   * @returns The current credit balance (number of credits available)
    *
    * @example
    * ```typescript
@@ -52,14 +54,18 @@ export class CreditsResource {
   }
 
   /**
-   * Get credit balance, bypassing cache
+   * Get credit balance, bypassing cache.
    *
    * Forces a fresh fetch from the server, updating the cache.
+   * Use this after operations that change the balance.
+   *
+   * @returns The current credit balance (freshly fetched)
    *
    * @example
    * ```typescript
    * // After a transaction, get fresh balance
    * const balance = await proteus.credits.getBalanceFresh()
+   * console.log(`Updated balance: ${balance}`)
    * ```
    */
   async getBalanceFresh(): Promise<number> {
@@ -121,14 +127,36 @@ export class CreditsResource {
   }
 
   /**
-   * Get recent transactions (last 10)
+   * Get recent transactions (last 10).
+   *
+   * Convenience method that returns the 10 most recent transactions.
+   *
+   * @returns Array of the 10 most recent CreditTransactions
+   *
+   * @example
+   * ```typescript
+   * const recent = await proteus.credits.getRecentTransactions()
+   * console.log(`Last ${recent.length} transactions:`)
+   * recent.forEach(tx => console.log(`  ${tx.type}: ${tx.amount}`))
+   * ```
    */
   async getRecentTransactions(): Promise<CreditTransaction[]> {
     return this.getTransactions({ limit: 10 })
   }
 
   /**
-   * Calculate total credits used
+   * Calculate total credits used (debits).
+   *
+   * Sums all debit transactions to get the total credits consumed.
+   *
+   * @param params - Optional pagination parameters to limit scope
+   * @returns Total credits debited
+   *
+   * @example
+   * ```typescript
+   * const totalUsed = await proteus.credits.getTotalUsed()
+   * console.log(`Total credits used: ${totalUsed}`)
+   * ```
    */
   async getTotalUsed(params?: TransactionParams): Promise<number> {
     const transactions = await this.getTransactions(params)
@@ -138,7 +166,18 @@ export class CreditsResource {
   }
 
   /**
-   * Calculate total credits added
+   * Calculate total credits added.
+   *
+   * Sums all credit transactions to get the total credits received.
+   *
+   * @param params - Optional pagination parameters to limit scope
+   * @returns Total credits added
+   *
+   * @example
+   * ```typescript
+   * const totalAdded = await proteus.credits.getTotalAdded()
+   * console.log(`Total credits received: ${totalAdded}`)
+   * ```
    */
   async getTotalAdded(params?: TransactionParams): Promise<number> {
     const transactions = await this.getTransactions(params)
@@ -148,7 +187,15 @@ export class CreditsResource {
   }
 
   /**
-   * Clear the balance cache
+   * Clear the balance cache.
+   *
+   * Forces the next getBalance() call to fetch fresh data from the server.
+   *
+   * @example
+   * ```typescript
+   * proteus.credits.clearCache()
+   * const freshBalance = await proteus.credits.getBalance()
+   * ```
    */
   clearCache(): void {
     this.cachedBalance = null
@@ -156,7 +203,26 @@ export class CreditsResource {
   }
 
   /**
-   * Paginate through transactions
+   * Paginate through transactions.
+   *
+   * Returns an async generator that yields pages of transactions.
+   * Useful for processing large transaction histories.
+   *
+   * @param params - Pagination parameters
+   * @param params.pageSize - Number of transactions per page (default: 50)
+   * @param params.offset - Starting offset (default: 0)
+   * @yields Arrays of CreditTransactions, one page at a time
+   *
+   * @example
+   * ```typescript
+   * // Process all transactions in batches
+   * for await (const page of proteus.credits.paginateTransactions({ pageSize: 100 })) {
+   *   console.log(`Processing ${page.length} transactions`)
+   *   for (const tx of page) {
+   *     await processTransaction(tx)
+   *   }
+   * }
+   * ```
    */
   async *paginateTransactions(
     params?: TransactionParams & { pageSize?: number }

@@ -13,7 +13,26 @@ import { ConfigurationError, NotInitializedError } from './errors'
 // Note: Module ID validation is performed in ProteusAdapter and ToolsOnlyAdapter constructors
 
 /**
- * Proteus SDK client instance
+ * Proteus SDK client instance.
+ *
+ * The main entry point for interacting with Proteus. Use `createProteus()`
+ * to create an instance, then call `initialize()` before using resources.
+ *
+ * @example
+ * ```typescript
+ * const proteus = createProteus({ mode: 'dev' })
+ * await proteus.initialize()
+ *
+ * // Use resources
+ * const record = await proteus.proteusRecords.create({
+ *   primitive_type: 'entity:person',
+ *   record_type: 'contact',
+ *   data: { name: 'Jane Doe' }
+ * })
+ *
+ * // Clean up
+ * await proteus.dispose()
+ * ```
  */
 export class Proteus {
   private _adapter: StorageAdapter
@@ -68,7 +87,34 @@ export class Proteus {
    */
   readonly relationships: RelationshipsResource
 
+  /**
+   * Auth resource for authentication and session management.
+   *
+   * @example
+   * ```typescript
+   * await proteus.auth.authenticate({
+   *   moduleId: 'module:my_app',
+   *   apiKey: 'your-api-key'
+   * })
+   *
+   * if (proteus.auth.isAuthenticated()) {
+   *   const user = await proteus.auth.getUser()
+   * }
+   * ```
+   */
   readonly auth: AuthResource
+
+  /**
+   * Credits resource for balance and transaction management.
+   *
+   * @example
+   * ```typescript
+   * const balance = await proteus.credits.getBalance()
+   * if (await proteus.credits.canAfford(50)) {
+   *   await performOperation()
+   * }
+   * ```
+   */
   readonly credits: CreditsResource
 
   constructor(adapter: StorageAdapter, mode: ProteusMode) {
@@ -82,7 +128,17 @@ export class Proteus {
   }
 
   /**
-   * Initialize the SDK (required before use)
+   * Initialize the SDK (required before use).
+   *
+   * Must be called before using any resources. Safe to call multiple
+   * times - subsequent calls are no-ops.
+   *
+   * @example
+   * ```typescript
+   * const proteus = createProteus({ mode: 'dev' })
+   * await proteus.initialize()
+   * // Now ready to use
+   * ```
    */
   async initialize(): Promise<void> {
     if (this._initialized) return
@@ -91,7 +147,21 @@ export class Proteus {
   }
 
   /**
-   * Dispose resources
+   * Dispose resources and clean up.
+   *
+   * Call this when done with the SDK to release resources.
+   * After disposal, the instance cannot be used without
+   * calling initialize() again.
+   *
+   * @example
+   * ```typescript
+   * try {
+   *   await proteus.initialize()
+   *   // ... use SDK
+   * } finally {
+   *   await proteus.dispose()
+   * }
+   * ```
    */
   async dispose(): Promise<void> {
     if (!this._initialized) return
@@ -100,14 +170,33 @@ export class Proteus {
   }
 
   /**
-   * Check if SDK is initialized
+   * Check if SDK is initialized.
+   *
+   * @returns true if initialize() has been called, false otherwise
+   *
+   * @example
+   * ```typescript
+   * if (!proteus.isInitialized) {
+   *   await proteus.initialize()
+   * }
+   * ```
    */
   get isInitialized(): boolean {
     return this._initialized
   }
 
   /**
-   * Throw if not initialized
+   * Throw if not initialized.
+   *
+   * Use as a guard at the start of methods that require initialization.
+   *
+   * @throws {NotInitializedError} If SDK is not initialized
+   *
+   * @example
+   * ```typescript
+   * proteus.assertInitialized()
+   * // Code here only runs if initialized
+   * ```
    */
   assertInitialized(): void {
     if (!this._initialized) {
@@ -117,7 +206,14 @@ export class Proteus {
 }
 
 /**
- * Create a Proteus SDK client
+ * Create a Proteus SDK client.
+ *
+ * Factory function to create a Proteus instance with the specified
+ * configuration. Remember to call `initialize()` before using.
+ *
+ * @param config - Configuration object with mode and mode-specific options
+ * @returns A new Proteus client instance
+ * @throws {ConfigurationError} If required configuration is missing
  *
  * @example
  * ```typescript
@@ -212,7 +308,22 @@ function createAdapter(config: ProteusConfig): StorageAdapter {
 }
 
 /**
- * Create and initialize a Proteus client in one step
+ * Create and initialize a Proteus client in one step.
+ *
+ * Convenience function that creates a client and calls initialize().
+ * Equivalent to calling createProteus() then initialize().
+ *
+ * @param config - Configuration object with mode and mode-specific options
+ * @returns An initialized Proteus client instance
+ * @throws {ConfigurationError} If required configuration is missing
+ *
+ * @example
+ * ```typescript
+ * // One-step initialization
+ * const proteus = await createAndInitialize({ mode: 'dev' })
+ * // Ready to use immediately
+ * const record = await proteus.proteusRecords.create({...})
+ * ```
  */
 export async function createAndInitialize(config: ProteusConfig): Promise<Proteus> {
   const proteus = createProteus(config)
