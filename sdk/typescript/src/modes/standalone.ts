@@ -369,12 +369,75 @@ export class StandaloneAdapter extends BaseStorageAdapter {
     return (data ?? []).map((d) => this.mapToProteusRecord(d))
   }
 
-  async updateProteusRecord(_id: string, _update: RecordUpdate): Promise<ProteusRecord> {
-    throw new NotSupportedError('updateProteusRecord', 'standalone')
+  /**
+   * Update a ProteusRecord with MERGE behavior.
+   *
+   * MERGE behavior:
+   * - `data`: New fields merged with existing data
+   * - `module_data`: Merged into this module's namespace
+   * - Other fields (visibility, status) replaced if provided
+   */
+  async updateProteusRecord(id: string, update: RecordUpdate): Promise<ProteusRecord> {
+    // Set module context for RLS
+    await this.getClient().rpc('set_current_module', { module_id: this.moduleId })
+
+    // Fetch existing record to enable MERGE behavior
+    const existing = await this.getProteusRecord(id)
+    if (!existing) {
+      throw new Error(`ProteusRecord ${id} not found`)
+    }
+
+    // MERGE behavior: merge data fields, don't replace
+    const mergedData = update.data
+      ? { ...existing.data, ...update.data }
+      : existing.data
+
+    // MERGE module_data into this module's namespace
+    const mergedModuleData = { ...existing.module_data }
+    if (update.module_data) {
+      mergedModuleData[this.moduleId] = {
+        ...(mergedModuleData[this.moduleId] ?? {}),
+        ...update.module_data,
+      }
+    }
+
+    const { data, error } = await this.getClient()
+      .from('proteus_records')
+      .update({
+        data: mergedData,
+        module_data: mergedModuleData,
+        visibility: update.visibility ?? existing.visibility,
+        status: update.status ?? existing.status,
+        modified_by_module: this.moduleId,
+        modified_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select()
+      .single()
+
+    if (error) throw error
+    return this.mapToProteusRecord(data)
   }
 
-  async deleteProteusRecord(_id: string): Promise<void> {
-    throw new NotSupportedError('deleteProteusRecord', 'standalone')
+  /**
+   * Delete a ProteusRecord (soft delete).
+   *
+   * Sets status to 'deleted' rather than removing the record from the database.
+   */
+  async deleteProteusRecord(id: string): Promise<void> {
+    // Set module context for RLS
+    await this.getClient().rpc('set_current_module', { module_id: this.moduleId })
+
+    const { error } = await this.getClient()
+      .from('proteus_records')
+      .update({
+        status: 'deleted',
+        modified_by_module: this.moduleId,
+        modified_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+
+    if (error) throw error
   }
 
   // Relationship operations - not yet implemented for standalone mode
