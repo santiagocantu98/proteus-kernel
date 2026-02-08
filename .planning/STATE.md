@@ -11,11 +11,11 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 
 Milestone: v0.2.0 Dual Mode
 Phase: 05 of ? (sql-migrations)
-Plan: 1 of 2 in phase
-Status: In progress
-Last activity: 2026-02-08 — Completed 05-01-PLAN.md (SQL migrations)
+Plan: 2 of 2 in phase
+Status: Phase complete
+Last activity: 2026-02-08 — Completed 05-02-PLAN.md (Migrations documentation)
 
-Progress: [█░░░░░░░░░░░] 8% (1/? plans complete)
+Progress: [██░░░░░░░░░░] 17% (2/? plans complete)
 
 ## Previous Milestone: v0.1.0
 
@@ -46,6 +46,9 @@ Decisions from v0.2.0 Phase 05:
 | 05-01 | No organizations table FKs in standalone | Simplified schema | Developers manage organization_id themselves |
 | 05-01 | Include KERNEL badge/encryption fields as placeholders | Forward compatibility | Schema ready for future features |
 | 05-01 | Simple UUID id for relationships | SDK simplicity | Easier than Kernel's composite key |
+| 05-02 | Dashboard-first migration instructions | Beginner accessibility | SQL Editor more approachable than CLI for new developers |
+| 05-02 | Document RLS customization options | Flexibility for different auth systems | Developers can integrate with Supabase Auth, Firebase, or custom auth |
+| 05-02 | 10-minute setup time goal | Developer experience priority | Faster time-to-value encourages standalone mode adoption |
 
 ### Pending Todos
 
@@ -58,6 +61,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-08T21:46:16Z
-Stopped at: Completed 05-01-PLAN.md (SQL migrations for standalone mode)
+Last session: 2026-02-08T22:50:31Z
+Stopped at: Completed 05-02-PLAN.md (Migrations documentation for standalone mode)
 Resume file: None
