@@ -10,12 +10,12 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Milestone: v0.2.0 Dual Mode
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-02-08 — Milestone v0.2.0 started
+Phase: 05 of ? (sql-migrations)
+Plan: 1 of 2 in phase
+Status: In progress
+Last activity: 2026-02-08 — Completed 05-01-PLAN.md (SQL migrations)
 
-Progress: [░░░░░░░░░░░░] 0% (0/? plans complete)
+Progress: [█░░░░░░░░░░░] 8% (1/? plans complete)
 
 ## Previous Milestone: v0.1.0
 
@@ -38,6 +38,15 @@ Decisions from v0.1.0 that affect v0.2.0:
 - StandaloneAdapter uses Supabase client
 - ProteusAdapter uses HTTP fetch to Kernel API
 
+Decisions from v0.2.0 Phase 05:
+
+| Phase | Decision | Rationale | Impact |
+|-------|----------|-----------|---------|
+| 05-01 | Session-based module context via set_current_module() | Flexible auth integration | Developers can use any auth system with RLS |
+| 05-01 | No organizations table FKs in standalone | Simplified schema | Developers manage organization_id themselves |
+| 05-01 | Include KERNEL badge/encryption fields as placeholders | Forward compatibility | Schema ready for future features |
+| 05-01 | Simple UUID id for relationships | SDK simplicity | Easier than Kernel's composite key |
+
 ### Pending Todos
 
 None yet.
@@ -49,6 +58,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-08
-Stopped at: Starting v0.2.0 milestone
+Last session: 2026-02-08T21:46:16Z
+Stopped at: Completed 05-01-PLAN.md (SQL migrations for standalone mode)
 Resume file: None
