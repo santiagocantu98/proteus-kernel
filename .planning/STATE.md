@@ -10,12 +10,12 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Milestone: v0.2.0 Dual Mode
-Phase: 6 complete, ready for Phase 7
-Plan: —
-Status: Phase 6 verified and complete
-Last activity: 2026-02-08 — Phase 6 StandaloneAdapter Complete verified (3 plans, 8/8 requirements)
+Phase: 7 of 7 (ProteusAdapter Interface)
+Plan: 1 of 2 complete
+Status: In progress
+Last activity: 2026-02-09 — Completed 07-01-PLAN.md (ProteusRecord HTTP Operations)
 
-Progress: [████████░░░░] 67% (2/3 phases complete)
+Progress: [█████████░░░] 75% (2.5/3 phases complete)
 
 ## Previous Milestone: v0.1.0
 
@@ -65,6 +65,21 @@ Decisions from v0.2.0 Phase 06:
 | 06-03 | Hard delete cleanup in afterEach | Prevent test pollution | Raw Supabase client bypasses RLS |
 | 06-03 | Mirror DevAdapter test structure | Consistency and behavior parity verification | Same test descriptions and assertions |
 
+Decisions from v0.2.0 Phase 07:
+
+| Phase | Decision | Rationale | Impact |
+|-------|----------|-----------|--------|
+| 07-00 | REST + JSON API style | Universal tooling, cacheable, matches developer expectations | Stripe/Supabase-like DX |
+| 07-00 | URL path versioning (/v1/) | Explicit, cacheable, easy routing | Clear API evolution path |
+| 07-00 | Direct object response (no envelope) | primitive_type already provides type info | Cleaner responses |
+| 07-00 | Stripe-style error format | Industry standard, debuggable | Consistent error handling |
+| 07-00 | Module API Key + User Context header | Module auth + per-request user | RLS-compatible auth |
+| 07-00 | Cursor-based pagination | Scalable, consistent ordering | Enterprise-ready |
+| 07-00 | Idempotency keys for writes | Prevent duplicates on retry | Production reliability |
+| 07-01 | null on 404 for getProteusRecord | Matches DevAdapter behavior | Consistent null handling across adapters |
+| 07-01 | userId in ProteusConfig for initial user context | Simplifies single-user scenarios | Can set user at construction time |
+| 07-01 | where clause passthrough to API | Server handles filtering | SDK stays thin, API handles complexity |
+
 ### Pending Todos
 
 None yet.
@@ -76,6 +91,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-08T23:34:59Z
-Stopped at: Completed 06-03-PLAN.md (StandaloneAdapter Tests) - Phase 06 complete
+Last session: 2026-02-09T00:13:58Z
+Stopped at: Completed 07-01-PLAN.md (ProteusRecord HTTP Operations)
 Resume file: None
