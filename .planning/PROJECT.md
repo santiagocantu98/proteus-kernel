@@ -126,14 +126,47 @@ All architecture decisions are documented in:
 | REST + JSON API | Universal tooling, Stripe-like DX | ✓ v0.2.0 |
 | Stripe-style errors | Industry standard, debuggable | ✓ v0.2.0 |
 
-## Success Looks Like (v0.2.0)
+## Roadmap
 
-All achieved:
-1. ✓ Developer can use SDK with `mode: 'standalone'` and their own Supabase
-2. ✓ All ProteusRecord operations work identically to dev mode
-3. ✓ All Relationship operations work identically to dev mode
-4. ✓ SQL migrations are provided for easy Supabase setup
-5. ✓ Switching from standalone to proteus mode requires only config change
+### Completado
+
+| Version | Nombre | Qué entrega |
+|---------|--------|-------------|
+| v0.1.0 | Foundation | SDK base con dev mode, tipos, errores, 278 tests |
+| v0.2.0 | Dual Mode | StandaloneAdapter + ProteusAdapter HTTP, 312 tests |
+
+### Pendiente (del SDK_ARCHITECTURE_MASTER.md)
+
+| Version | Nombre | Qué entrega | Prioridad |
+|---------|--------|-------------|-----------|
+| v0.3.0 | Tools API | Brain puede llamar funciones de módulos (ECOS-07) | Alta |
+| v0.4.0 | SQLite Dev | DevAdapter usa SQLite en vez de memoria | Media |
+| v1.0 | Events | Sistema de eventos y webhooks | Media |
+| v1.1 | History | Audit trail de cambios | Baja |
+| v2.0 | Sync | Integración con HubSpot, Salesforce, etc. | Futura |
+
+### Qué significa Tools API (v0.3.0)
+
+```typescript
+// 1. Módulo define sus tools en manifest
+{
+  "module_id": "module:crm",
+  "tools": [{
+    "name": "create_contact",
+    "description": "Crea un contacto",
+    "parameters": { "name": "string", "email": "string" }
+  }]
+}
+
+// 2. Módulo registra el handler
+proteus.tools.register('create_contact', async (params) => {
+  return await proteus.records.create('person', { data: params });
+});
+
+// 3. Brain puede llamarlo
+// Usuario: "Agrega a Juan a mis contactos"
+// Brain → llama create_contact({ name: "Juan" })
+```
 
 ---
 *Last updated: 2026-02-09 after v0.2.0 milestone*

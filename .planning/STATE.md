@@ -5,7 +5,7 @@
 See: .planning/PROJECT.md (updated 2026-02-09)
 
 **Core value:** Enable developers to build modules that read and write user data through a type-safe, well-documented API
-**Current focus:** Planning next milestone
+**Current focus:** v0.3.0 Tools API (ECOS-07) — permite que Brain llame funciones de módulos
 
 ## Current Position
 
