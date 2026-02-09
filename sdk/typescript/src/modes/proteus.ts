@@ -16,7 +16,17 @@ import type {
 } from '../types'
 import type { ProteusQueryParams } from '../resources/proteus-records'
 import { validateModuleId } from '../types/validation'
-import { NetworkError, errorFromResponse } from '../errors'
+import {
+  NetworkError,
+  errorFromResponse,
+  NotFoundError,
+  AuthenticationError,
+  PermissionDeniedError,
+  ValidationError,
+  AlreadyExistsError,
+  RateLimitError,
+  ProteusError,
+} from '../errors'
 
 interface ProteusConfig {
   moduleId: string
@@ -57,6 +67,19 @@ interface UserResponse {
   id: string
   email?: string
   display_name?: string
+}
+
+/**
+ * Stripe-style API error response from Kernel API
+ */
+interface ApiErrorResponse {
+  error: {
+    type: string
+    code: string
+    message: string
+    param?: string
+    doc_url?: string
+  }
 }
 
 /**
@@ -164,6 +187,19 @@ export class ProteusAdapter extends BaseStorageAdapter {
       })
 
       if (!response.ok) {
+        // Try to parse Stripe-style API error first
+        let errorData: ApiErrorResponse | null = null
+        try {
+          errorData = (await response.json()) as ApiErrorResponse
+        } catch {
+          // Fall back to generic error if JSON parsing fails
+        }
+
+        if (errorData?.error) {
+          throw this.mapApiErrorToSdkError(response.status, errorData.error)
+        }
+
+        // Fall back to generic error handling
         throw await errorFromResponse(response)
       }
 
@@ -173,6 +209,35 @@ export class ProteusAdapter extends BaseStorageAdapter {
         throw NetworkError.fromFetch(error)
       }
       throw error
+    }
+  }
+
+  /**
+   * Map Stripe-style API errors to SDK error types.
+   */
+  private mapApiErrorToSdkError(
+    status: number,
+    apiError: ApiErrorResponse['error']
+  ): ProteusError {
+    const message = apiError.message
+
+    switch (apiError.type) {
+      case 'not_found_error':
+        return new NotFoundError(message)
+      case 'authentication_error':
+        return new AuthenticationError(message)
+      case 'authorization_error':
+        return new PermissionDeniedError(message)
+      case 'invalid_request_error':
+        return new ValidationError(message)
+      case 'conflict_error':
+        return new AlreadyExistsError(message)
+      case 'rate_limit_error':
+        return new RateLimitError(message)
+      case 'api_error':
+      default:
+        // 500+ server errors and unknown types fall through to ProteusError
+        return new ProteusError(message, apiError.code, status)
     }
   }
 
