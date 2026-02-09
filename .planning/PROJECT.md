@@ -8,15 +8,17 @@ Production TypeScript SDK for Proteus OS that enables developers to create modul
 
 **Enable developers to build modules that read and write user data through a type-safe, well-documented API** — without needing to understand Kernel internals.
 
-## Current Milestone: v0.2.0 Dual Mode
+## Current State
 
-**Goal:** Make StandaloneAdapter fully functional with the same operations as DevAdapter, enabling SDK Dual Mode (ECOS-05).
+**v0.2.0 Dual Mode shipped:** 2026-02-09
 
-**Target features:**
-- StandaloneAdapter supports all ProteusRecord CRUD operations
-- StandaloneAdapter supports all Relationship operations
-- SQL migrations for developers to set up their own Supabase
-- ProteusAdapter interface ready for Kernel API (stubs with proper interface)
+SDK now supports three modes with full CRUD operations:
+- **dev mode:** In-memory storage for local development
+- **standalone mode:** Developer's own Supabase with SQL migrations
+- **proteus mode:** HTTP interface ready for Kernel API
+
+**Test coverage:** 312 tests passing
+**LOC:** ~5,200 TypeScript
 
 ## Context
 
@@ -60,12 +62,12 @@ All architecture decisions are documented in:
 - Only config changes, API is identical
 - Rejected modules can still use SDK with own infrastructure
 
-### Adapter Status (after v0.1.0)
+### Adapter Status (after v0.2.0)
 | Mode | LegacyRecord | ProteusRecord | Relationships | Auth |
 |------|--------------|---------------|---------------|------|
 | `dev` | ✅ | ✅ | ✅ | ✅ Stub |
-| `standalone` | ✅ | ❌ | ❌ | ❌ |
-| `proteus` | ✅ | ❌ | ❌ | ✅ Stub |
+| `standalone` | ✅ | ✅ | ✅ | ✅ (RLS) |
+| `proteus` | ✅ | ✅ | ✅ | ✅ Stub |
 | `tools_only` | ❌ | ❌ | ❌ | ✅ Stub |
 
 ## Constraints
@@ -90,13 +92,16 @@ All architecture decisions are documented in:
 - ✓ Dev mode with in-memory storage — v0.1.0
 - ✓ 278 tests with >80% coverage — v0.1.0
 - ✓ npm publish ready — v0.1.0
+- ✓ StandaloneAdapter ProteusRecord CRUD — v0.2.0
+- ✓ StandaloneAdapter Relationship operations — v0.2.0
+- ✓ SQL migrations for standalone Supabase — v0.2.0
+- ✓ ProteusAdapter HTTP interface — v0.2.0
+- ✓ Stripe-style error mapping — v0.2.0
+- ✓ RLS module isolation — v0.2.0
 
 ### Active
 
-- [ ] StandaloneAdapter ProteusRecord CRUD
-- [ ] StandaloneAdapter Relationship operations
-- [ ] SQL migrations for standalone Supabase
-- [ ] ProteusAdapter interface ready for Kernel API
+(No active requirements — define with `/gsd:new-milestone`)
 
 ### Out of Scope
 
@@ -114,17 +119,21 @@ All architecture decisions are documented in:
 |----------|-----------|---------|
 | ext → module_data | Clearer naming for module-specific data | ✓ CSYN-012 |
 | Eliminate synthetic | Redundant with created_by_module | ✓ CSYN-011 |
-| SDK Dual Mode | ECOS-05: Rejected modules can still use SDK | — Pending |
-| StandaloneAdapter first | Can complete without Kernel API | — Pending |
-| Supabase for standalone | Matches what devs already use | — Pending |
+| SDK Dual Mode | ECOS-05: Rejected modules can still use SDK | ✓ v0.2.0 |
+| StandaloneAdapter first | Can complete without Kernel API | ✓ v0.2.0 |
+| Supabase for standalone | Matches what devs already use | ✓ v0.2.0 |
+| Session-based RLS | set_current_module() for module isolation | ✓ v0.2.0 |
+| REST + JSON API | Universal tooling, Stripe-like DX | ✓ v0.2.0 |
+| Stripe-style errors | Industry standard, debuggable | ✓ v0.2.0 |
 
-## Success Looks Like
+## Success Looks Like (v0.2.0)
 
-1. Developer can use SDK with `mode: 'standalone'` and their own Supabase
-2. All ProteusRecord operations work identically to dev mode
-3. All Relationship operations work identically to dev mode
-4. SQL migrations are provided for easy Supabase setup
-5. Switching from standalone to proteus mode requires only config change
+All achieved:
+1. ✓ Developer can use SDK with `mode: 'standalone'` and their own Supabase
+2. ✓ All ProteusRecord operations work identically to dev mode
+3. ✓ All Relationship operations work identically to dev mode
+4. ✓ SQL migrations are provided for easy Supabase setup
+5. ✓ Switching from standalone to proteus mode requires only config change
 
 ---
-*Last updated: 2026-02-08 after v0.2.0 milestone start*
+*Last updated: 2026-02-09 after v0.2.0 milestone*

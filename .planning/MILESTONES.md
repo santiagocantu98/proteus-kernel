@@ -2,6 +2,40 @@
 
 ## Completed Milestones
 
+### v0.2.0 — Dual Mode (2026-02-09)
+
+**Goal:** Enable SDK Dual Mode (ECOS-05) — same code works with Kernel or standalone Supabase
+
+**Phases:**
+5. SQL Migrations — Supabase schema for standalone mode
+6. StandaloneAdapter Complete — Full ProteusRecord and Relationship support
+7. ProteusAdapter Interface — HTTP endpoints ready for Kernel API
+
+**Delivered:**
+- SQL migrations (proteus_records, relationships, RLS policies)
+- StandaloneAdapter with all 9 CRUD operations
+- RLS module isolation via set_current_module()
+- ProteusAdapter HTTP interface (REST + JSON)
+- Stripe-style error mapping (7 error types)
+- X-Proteus-User header for RLS
+- 52 new tests (34 unit + 18 integration)
+
+**Stats:**
+- 8 plans across 3 phases
+- 15 requirements shipped
+- 312 total tests passing
+
+**Key decisions:**
+- Session-based module context for RLS
+- Stripe-style API errors (industry standard)
+- REST + JSON with /v1/ versioning
+- MERGE behavior for updates (consistent with dev mode)
+- Soft delete for records, hard delete for relationships
+
+**Archive:** `milestones/v0.2.0-ROADMAP.md`
+
+---
+
 ### v0.1.0 — Foundation SDK (2026-02-08)
 
 **Goal:** Create production TypeScript SDK with dev mode fully functional
@@ -36,20 +70,8 @@
 - Thin resource layer: adapter handles all logic
 - Relationships are directional but queryable bidirectionally
 
----
-
-## In Progress
-
-### v0.2.0 — Dual Mode (Started 2026-02-08)
-
-**Goal:** Enable SDK Dual Mode (ECOS-05) — same code works with Kernel or standalone Supabase
-
-**Target:**
-- StandaloneAdapter supports all ProteusRecord CRUD
-- StandaloneAdapter supports all Relationship operations
-- SQL migrations for standalone Supabase setup
-- ProteusAdapter interface ready for Kernel API
+**Archive:** `milestones/v0.1.0-ROADMAP.md`
 
 ---
 
-*Last updated: 2026-02-08*
+*Last updated: 2026-02-09*
