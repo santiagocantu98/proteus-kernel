@@ -16,12 +16,14 @@ import type {
 } from '../types'
 import type { ProteusQueryParams } from '../resources/proteus-records'
 import { validateModuleId } from '../types/validation'
-import { NetworkError, errorFromResponse, NotSupportedError } from '../errors'
+import { NetworkError, errorFromResponse } from '../errors'
 
 interface ProteusConfig {
   moduleId: string
   apiKey: string
   kernelUrl?: string
+  /** Optional initial user context for RLS */
+  userId?: string
 }
 
 const DEFAULT_KERNEL_URL = 'https://api.proteus-os.com'
@@ -71,6 +73,7 @@ export class ProteusAdapter extends BaseStorageAdapter {
   private _moduleId: string
   private apiKey: string
   private accessToken: string | null = null
+  private userContext: string | null = null
 
   get moduleId(): string {
     return this._moduleId
@@ -85,6 +88,36 @@ export class ProteusAdapter extends BaseStorageAdapter {
     this._moduleId = config.moduleId
     this.apiKey = config.apiKey
     this.baseUrl = config.kernelUrl ?? DEFAULT_KERNEL_URL
+
+    // Set initial user context if provided
+    if (config.userId) {
+      this.userContext = config.userId
+    }
+  }
+
+  /**
+   * Set the user context for RLS (Row Level Security).
+   * This user ID will be included in the X-Proteus-User header
+   * for all subsequent API requests.
+   *
+   * @param userId - The user ID to set as the current context
+   */
+  setUserContext(userId: string): void {
+    this.userContext = userId
+  }
+
+  /**
+   * Clear the user context.
+   */
+  clearUserContext(): void {
+    this.userContext = null
+  }
+
+  /**
+   * Get the current user context.
+   */
+  getUserContext(): string | null {
+    return this.userContext
   }
 
   protected async doInitialize(): Promise<void> {
@@ -117,6 +150,11 @@ export class ProteusAdapter extends BaseStorageAdapter {
 
     if (this.accessToken) {
       headers['Authorization'] = `Bearer ${this.accessToken}`
+    }
+
+    // Include user context for RLS when set
+    if (this.userContext) {
+      headers['X-Proteus-User'] = this.userContext
     }
 
     try {
@@ -316,6 +354,18 @@ export class ProteusAdapter extends BaseStorageAdapter {
     }
   }
 
+  private mapToRelationship(data: Record<string, unknown>): Relationship {
+    return {
+      id: data.id as string,
+      source_id: data.source_id as string,
+      target_id: data.target_id as string,
+      relationship_type: data.relationship_type as string,
+      data: data.data as Record<string, unknown> | undefined,
+      created_by_module: data.created_by_module as string,
+      created_at: new Date(data.created_at as string),
+    }
+  }
+
   // ProteusRecord operations - HTTP fetch to Kernel API
   async createProteusRecord(params: RecordCreate): Promise<ProteusRecord> {
     const response = await this.fetch('/v1/proteus-records', {
@@ -388,16 +438,35 @@ export class ProteusAdapter extends BaseStorageAdapter {
     await this.fetch(`/v1/proteus-records/${id}`, { method: 'DELETE' })
   }
 
-  // Relationship operations - not yet implemented for proteus mode
-  async createRelationship(_params: RelationshipCreate): Promise<Relationship> {
-    throw new NotSupportedError('createRelationship', 'proteus')
+  // Relationship operations - HTTP fetch to Kernel API
+  async createRelationship(params: RelationshipCreate): Promise<Relationship> {
+    const response = await this.fetch('/v1/relationships', {
+      method: 'POST',
+      body: JSON.stringify({
+        source_id: params.source_id,
+        target_id: params.target_id,
+        relationship_type: params.relationship_type,
+        data: params.data,
+      }),
+    })
+    const data = (await response.json()) as Record<string, unknown>
+    return this.mapToRelationship(data)
   }
 
-  async getRelationship(_id: string): Promise<Relationship | null> {
-    throw new NotSupportedError('getRelationship', 'proteus')
+  async getRelationship(id: string): Promise<Relationship | null> {
+    try {
+      const response = await this.fetch(`/v1/relationships/${id}`)
+      const data = (await response.json()) as Record<string, unknown>
+      return this.mapToRelationship(data)
+    } catch (error) {
+      if ((error as { statusCode?: number }).statusCode === 404) {
+        return null
+      }
+      throw error
+    }
   }
 
-  async listRelationships(_params?: {
+  async listRelationships(params?: {
     record_id?: string
     source_id?: string
     target_id?: string
@@ -405,10 +474,22 @@ export class ProteusAdapter extends BaseStorageAdapter {
     limit?: number
     offset?: number
   }): Promise<Relationship[]> {
-    throw new NotSupportedError('listRelationships', 'proteus')
+    const query = new URLSearchParams()
+    if (params?.record_id) query.set('record_id', params.record_id)
+    if (params?.source_id) query.set('source_id', params.source_id)
+    if (params?.target_id) query.set('target_id', params.target_id)
+    if (params?.relationship_type) query.set('relationship_type', params.relationship_type)
+    if (params?.limit) query.set('limit', String(params.limit))
+    if (params?.offset) query.set('offset', String(params.offset))
+
+    const queryString = query.toString()
+    const path = queryString ? `/v1/relationships?${queryString}` : '/v1/relationships'
+    const response = await this.fetch(path)
+    const data = (await response.json()) as RelationshipsListResponse
+    return (data.relationships ?? []).map((r) => this.mapToRelationship(r))
   }
 
-  async deleteRelationship(_id: string): Promise<void> {
-    throw new NotSupportedError('deleteRelationship', 'proteus')
+  async deleteRelationship(id: string): Promise<void> {
+    await this.fetch(`/v1/relationships/${id}`, { method: 'DELETE' })
   }
 }
