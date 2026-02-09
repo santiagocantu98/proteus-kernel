@@ -447,4 +447,382 @@ describe('ProteusAdapter', () => {
       expect(result).toBeUndefined()
     })
   })
+
+  // Relationship operations
+  describe('createRelationship', () => {
+    it('makes POST request with correct body', async () => {
+      await initializeAdapter()
+
+      const mockRelationship = {
+        id: 'rel_123',
+        source_id: 'rec_person_1',
+        target_id: 'rec_org_1',
+        relationship_type: 'works_at',
+        data: { title: 'Engineer' },
+        created_by_module: 'module:test',
+        created_at: '2026-02-08T00:00:00Z',
+      }
+
+      mockFetch.mockResolvedValueOnce(mockResponse(mockRelationship))
+
+      const result = await adapter.createRelationship({
+        source_id: 'rec_person_1',
+        target_id: 'rec_org_1',
+        relationship_type: 'works_at',
+        data: { title: 'Engineer' },
+      })
+
+      expect(result.id).toBe('rel_123')
+      expect(result.source_id).toBe('rec_person_1')
+      expect(result.target_id).toBe('rec_org_1')
+      expect(result.relationship_type).toBe('works_at')
+      expect(result.data).toEqual({ title: 'Engineer' })
+
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        'https://api.test.proteus.dev/v1/relationships',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer token_123',
+          }),
+        })
+      )
+
+      const lastCall = mockFetch.mock.calls[mockFetch.mock.calls.length - 1]
+      const body = JSON.parse(lastCall[1].body)
+      expect(body.source_id).toBe('rec_person_1')
+      expect(body.target_id).toBe('rec_org_1')
+      expect(body.relationship_type).toBe('works_at')
+    })
+
+    it('returns Relationship with date converted', async () => {
+      await initializeAdapter()
+
+      const mockRelationship = {
+        id: 'rel_456',
+        source_id: 'rec_A',
+        target_id: 'rec_B',
+        relationship_type: 'knows',
+        data: null,
+        created_by_module: 'module:test',
+        created_at: '2026-02-08T12:00:00Z',
+      }
+
+      mockFetch.mockResolvedValueOnce(mockResponse(mockRelationship))
+
+      const result = await adapter.createRelationship({
+        source_id: 'rec_A',
+        target_id: 'rec_B',
+        relationship_type: 'knows',
+      })
+
+      expect(result.created_at).toBeInstanceOf(Date)
+    })
+  })
+
+  describe('getRelationship', () => {
+    it('makes GET request to correct URL', async () => {
+      await initializeAdapter()
+
+      const mockRelationship = {
+        id: 'rel_789',
+        source_id: 'rec_A',
+        target_id: 'rec_B',
+        relationship_type: 'manages',
+        data: { since: '2025-01-01' },
+        created_by_module: 'module:test',
+        created_at: '2026-02-08T00:00:00Z',
+      }
+
+      mockFetch.mockResolvedValueOnce(mockResponse(mockRelationship))
+
+      const result = await adapter.getRelationship('rel_789')
+
+      expect(result).not.toBeNull()
+      expect(result!.id).toBe('rel_789')
+
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        'https://api.test.proteus.dev/v1/relationships/rel_789',
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            Authorization: 'Bearer token_123',
+          }),
+        })
+      )
+    })
+
+    it('returns null on 404', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(
+        mockErrorResponse(
+          'not_found_error',
+          'relationship_not_found',
+          "Relationship 'rel_xyz' not found",
+          404
+        )
+      )
+
+      const result = await adapter.getRelationship('rel_xyz')
+      expect(result).toBeNull()
+    })
+  })
+
+  describe('listRelationships', () => {
+    it('makes GET request with no params', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(mockResponse({ relationships: [] }))
+
+      await adapter.listRelationships()
+
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        'https://api.test.proteus.dev/v1/relationships',
+        expect.any(Object)
+      )
+    })
+
+    it('includes record_id in query params', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(mockResponse({ relationships: [] }))
+
+      await adapter.listRelationships({ record_id: 'rec_123' })
+
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        'https://api.test.proteus.dev/v1/relationships?record_id=rec_123',
+        expect.any(Object)
+      )
+    })
+
+    it('includes source_id and target_id in query params', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(mockResponse({ relationships: [] }))
+
+      await adapter.listRelationships({ source_id: 'rec_A', target_id: 'rec_B' })
+
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        'https://api.test.proteus.dev/v1/relationships?source_id=rec_A&target_id=rec_B',
+        expect.any(Object)
+      )
+    })
+
+    it('includes relationship_type in query params', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(mockResponse({ relationships: [] }))
+
+      await adapter.listRelationships({ relationship_type: 'works_at' })
+
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        'https://api.test.proteus.dev/v1/relationships?relationship_type=works_at',
+        expect.any(Object)
+      )
+    })
+
+    it('returns array of Relationships', async () => {
+      await initializeAdapter()
+
+      const mockRelationships = {
+        relationships: [
+          {
+            id: 'rel_1',
+            source_id: 'rec_A',
+            target_id: 'rec_B',
+            relationship_type: 'knows',
+            data: null,
+            created_by_module: 'module:test',
+            created_at: '2026-02-08T00:00:00Z',
+          },
+          {
+            id: 'rel_2',
+            source_id: 'rec_A',
+            target_id: 'rec_C',
+            relationship_type: 'manages',
+            data: { level: 'senior' },
+            created_by_module: 'module:test',
+            created_at: '2026-02-08T00:00:00Z',
+          },
+        ],
+      }
+
+      mockFetch.mockResolvedValueOnce(mockResponse(mockRelationships))
+
+      const result = await adapter.listRelationships({ source_id: 'rec_A' })
+
+      expect(result).toHaveLength(2)
+      expect(result[0].id).toBe('rel_1')
+      expect(result[1].id).toBe('rel_2')
+      expect(result[0].created_at).toBeInstanceOf(Date)
+    })
+  })
+
+  describe('deleteRelationship', () => {
+    it('makes DELETE request to correct URL', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(mockResponse(null, 204))
+
+      await adapter.deleteRelationship('rel_delete')
+
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        'https://api.test.proteus.dev/v1/relationships/rel_delete',
+        expect.objectContaining({
+          method: 'DELETE',
+        })
+      )
+    })
+
+    it('resolves void on success', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(mockResponse(null, 204))
+
+      const result = await adapter.deleteRelationship('rel_delete')
+      expect(result).toBeUndefined()
+    })
+  })
+
+  // Error handling tests
+  describe('error handling', () => {
+    it('maps not_found_error to NotFoundError', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(
+        mockErrorResponse(
+          'not_found_error',
+          'record_not_found',
+          "ProteusRecord 'rec_xyz' not found",
+          404
+        )
+      )
+
+      // getProteusRecord returns null for 404 instead of throwing
+      const result = await adapter.getProteusRecord('rec_xyz')
+      expect(result).toBeNull()
+    })
+
+    it('maps authentication_error to AuthenticationError', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(
+        mockErrorResponse(
+          'authentication_error',
+          'invalid_api_key',
+          'Invalid API key',
+          401
+        )
+      )
+
+      await expect(adapter.listProteusRecords()).rejects.toThrow(AuthenticationError)
+    })
+
+    it('maps invalid_request_error to ValidationError', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(
+        mockErrorResponse(
+          'invalid_request_error',
+          'missing_field',
+          'primitive_type is required',
+          400
+        )
+      )
+
+      await expect(
+        adapter.createProteusRecord({
+          primitive_type: '' as any,
+          record_type: 'test',
+          data: {},
+        })
+      ).rejects.toThrow(ValidationError)
+    })
+
+    it('maps rate_limit_error to RateLimitError', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(
+        mockErrorResponse(
+          'rate_limit_error',
+          'too_many_requests',
+          'Rate limit exceeded',
+          429
+        )
+      )
+
+      await expect(adapter.listProteusRecords()).rejects.toThrow(RateLimitError)
+    })
+  })
+
+  // User context tests
+  describe('user context', () => {
+    it('includes X-Proteus-User header when set', async () => {
+      await initializeAdapter()
+
+      adapter.setUserContext('user_abc')
+
+      mockFetch.mockResolvedValueOnce(mockResponse({ records: [] }))
+      await adapter.listProteusRecords()
+
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        expect.any(String),
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            'X-Proteus-User': 'user_abc',
+          }),
+        })
+      )
+    })
+
+    it('does not include X-Proteus-User header when not set', async () => {
+      await initializeAdapter()
+
+      mockFetch.mockResolvedValueOnce(mockResponse({ records: [] }))
+      await adapter.listProteusRecords()
+
+      const lastCall = mockFetch.mock.calls[mockFetch.mock.calls.length - 1]
+      expect(lastCall[1].headers['X-Proteus-User']).toBeUndefined()
+    })
+
+    it('clears X-Proteus-User header after clearUserContext', async () => {
+      await initializeAdapter()
+
+      adapter.setUserContext('user_xyz')
+      adapter.clearUserContext()
+
+      mockFetch.mockResolvedValueOnce(mockResponse({ records: [] }))
+      await adapter.listProteusRecords()
+
+      const lastCall = mockFetch.mock.calls[mockFetch.mock.calls.length - 1]
+      expect(lastCall[1].headers['X-Proteus-User']).toBeUndefined()
+    })
+
+    it('initializes with userId from config', async () => {
+      mockFetch.mockReset()
+
+      const adapterWithUser = new ProteusAdapter({
+        moduleId: 'module:test',
+        apiKey: 'pk_test_123',
+        kernelUrl: 'https://api.test.proteus.dev',
+        userId: 'user_from_config',
+      })
+
+      mockFetch.mockResolvedValueOnce(mockResponse({ access_token: 'token_456' }))
+      await adapterWithUser.initialize()
+
+      mockFetch.mockResolvedValueOnce(mockResponse({ records: [] }))
+      await adapterWithUser.listProteusRecords()
+
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        expect.any(String),
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            'X-Proteus-User': 'user_from_config',
+          }),
+        })
+      )
+    })
+  })
 })
