@@ -5,17 +5,28 @@
 See: .planning/PROJECT.md (updated 2026-02-09)
 
 **Core value:** Enable developers to build modules that read and write user data through a type-safe, well-documented API
-**Current focus:** v0.3.0 Tools API (ECOS-07) — permite que Brain llame funciones de módulos
+**Current focus:** Definir siguiente paso (SDK pausado esperando decisión)
 
 ## Current Position
 
 Milestone: v0.2.0 Dual Mode — COMPLETE
 Phase: —
 Plan: —
-Status: Ready for next milestone
-Last activity: 2026-02-09 — v0.2.0 milestone complete
+Status: Esperando decisión de siguiente milestone
+Last activity: 2026-02-09 — Architecture research complete
 
-Progress: Milestone archived
+## Blocker Principal
+
+**Tools API (v0.3.0) está bloqueado** — requiere:
+1. Kernel HTTP Server (no existe)
+2. ProteusBrain (no existe)
+
+**Opciones de siguiente paso:**
+- A) Construir Kernel HTTP Server → desbloquea todo
+- B) Construir módulos con SDK standalone → valida SDK en producción
+- C) Construir ProteusBrain → requiere Kernel primero
+
+Ver PROJECT.md sección "Cadena de Dependencias" para detalles.
 
 ## Previous Milestones
 
@@ -50,10 +61,21 @@ None.
 
 ### Blockers/Concerns
 
-- ProteusAdapter requires Kernel API for full integration testing
+- **Kernel HTTP Server no existe** — bloquea SDK proteus mode testing
+- **ProteusBrain no existe** — bloquea Tools API
+- **Tools Platform (INIT-TOOLS-001) solo propuesto** — no hay implementación
+
+### Arquitectura Documentada (puede usarse)
+
+| Componente | Documento |
+|------------|-----------|
+| Agent Architecture | `proteus-OS/proteus-core/framework/docs/knowledge/ai_agents/Agent_Building_Synthesis.md` |
+| Agent Tiers | `CSYN-004_AgentArchetypeFormalization.md` |
+| Database Schema | `proteus-kernel/kernel/supabase/migrations/001_initial_schema.sql` |
+| Platform Hub | `PRP001_Proteus_Hub_Architecture.md` |
 
 ## Session Continuity
 
 Last session: 2026-02-09
-Stopped at: v0.2.0 milestone archived
+Stopped at: Architecture research — clarified dependency chain
 Resume file: None

@@ -135,17 +135,75 @@ All architecture decisions are documented in:
 | v0.1.0 | Foundation | SDK base con dev mode, tipos, errores, 278 tests |
 | v0.2.0 | Dual Mode | StandaloneAdapter + ProteusAdapter HTTP, 312 tests |
 
-### Pendiente (del SDK_ARCHITECTURE_MASTER.md)
+### Pendiente
 
-| Version | Nombre | Qué entrega | Prioridad |
-|---------|--------|-------------|-----------|
-| v0.3.0 | Tools API | Brain puede llamar funciones de módulos (ECOS-07) | Alta |
-| v0.4.0 | SQLite Dev | DevAdapter usa SQLite en vez de memoria | Media |
-| v1.0 | Events | Sistema de eventos y webhooks | Media |
-| v1.1 | History | Audit trail de cambios | Baja |
-| v2.0 | Sync | Integración con HubSpot, Salesforce, etc. | Futura |
+| Version | Nombre | Qué entrega | Bloqueado por |
+|---------|--------|-------------|---------------|
+| — | Kernel HTTP Server | Backend de Proteus OS (REST API sobre Supabase) | Nada — puede empezar |
+| v0.3.0 | Tools API | Brain puede llamar funciones de módulos (ECOS-07) | Kernel HTTP Server + Brain |
+| v0.4.0 | SQLite Dev | DevAdapter usa SQLite en vez de memoria | Nada |
+| v1.0 | Events | Sistema de eventos y webhooks | Kernel HTTP Server |
+| v1.1 | History | Audit trail de cambios | v1.0 |
+| v2.0 | Sync | Integración con HubSpot, Salesforce, etc. | v1.0 |
 
-### Qué significa Tools API (v0.3.0)
+## Cadena de Dependencias
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  SDK standalone mode (v0.2.0) ✅ LISTO                      │
+│  └─ Developers pueden usar SDK con su propio Supabase       │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│  Kernel HTTP Server ❌ NO EXISTE                            │
+│  └─ Backend de Proteus OS                                   │
+│  └─ REST API sobre kernel/supabase/migrations/              │
+│  └─ Tecnología: TypeScript + Hono/Fastify + Supabase        │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│  SDK proteus mode (testing real) ⏳ ESPERANDO               │
+│  └─ ProteusAdapter ya tiene HTTP interface                  │
+│  └─ Solo necesita Kernel Server para testear E2E            │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│  ProteusBrain ❌ NO EXISTE                                  │
+│  └─ AI agent que orquesta módulos                           │
+│  └─ Arquitectura documentada (DEC-091, PRP001)              │
+│  └─ No hay código                                           │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│  Tools API (v0.3.0) ❌ BLOQUEADO                            │
+│  └─ Módulos registran funciones que Brain puede llamar      │
+│  └─ Necesita: Kernel + Brain funcionando                    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Arquitectura Existente
+
+### ✅ Ya Definido y Documentado
+
+| Componente | Archivo | Estado |
+|------------|---------|--------|
+| Database Schema | `kernel/supabase/migrations/001_initial_schema.sql` | IMPLEMENTADO |
+| SDK Design | `proteus-OS/platform/SDK_ARCHITECTURE_MASTER.md` | IMPLEMENTADO (v0.2.0) |
+| Agent Architecture | `proteus-OS/proteus-core/framework/docs/knowledge/ai_agents/Agent_Building_Synthesis.md` | DOCUMENTADO |
+| Agent Tiers | `CSYN-004_AgentArchetypeFormalization.md` (Operator/Contributor/Architect) | DOCUMENTADO |
+| Platform Decisions | 26 documentos CSYN/DEC en `proteus-OS/platform/decisions/` | DOCUMENTADO |
+| Multi-tenancy | `DEC-090`, `DEC-093` (Organizations como top-level) | DOCUMENTADO + SQL |
+
+### ❌ Falta Implementar
+
+| Componente | Existe Diseño? | Qué Falta |
+|------------|----------------|-----------|
+| Kernel HTTP Server | Parcial (schema existe) | Código del servidor REST |
+| ProteusBrain | Sí (Agent_Building_Synthesis.md) | Implementación completa |
+| Tools Platform | Propuesto (INIT-TOOLS-001) | Todo |
+| Module Registry | Parcial | API de registro/discovery |
+
+## Qué significa Tools API (v0.3.0)
 
 ```typescript
 // 1. Módulo define sus tools en manifest
@@ -168,5 +226,23 @@ proteus.tools.register('create_contact', async (params) => {
 // Brain → llama create_contact({ name: "Juan" })
 ```
 
+**Prerequisitos para Tools API:**
+1. Kernel HTTP Server corriendo
+2. Brain funcionando y conectado al Kernel
+3. Protocolo de comunicación Brain ↔ Módulos definido
+
+## Siguiente Paso Recomendado
+
+**Opción A: Kernel HTTP Server**
+- Desbloquea: SDK proteus mode testing, Brain, Tools API
+- Esfuerzo: ~3-4 semanas
+- Stack: TypeScript + Hono/Fastify + Supabase
+- Output: `proteus-kernel/server/`
+
+**Opción B: Módulos con SDK standalone**
+- No necesita Kernel
+- Developers pueden construir módulos ahora
+- Útil para validar SDK en producción real
+
 ---
-*Last updated: 2026-02-09 after v0.2.0 milestone*
+*Last updated: 2026-02-09 after architecture research*
