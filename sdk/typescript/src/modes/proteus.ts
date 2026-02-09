@@ -39,8 +39,16 @@ interface BalanceResponse {
   balance: number
 }
 
+interface ProteusRecordsListResponse {
+  records: Record<string, unknown>[]
+}
+
 interface TransactionsResponse {
   transactions: Record<string, unknown>[]
+}
+
+interface RelationshipsListResponse {
+  relationships: Record<string, unknown>[]
 }
 
 interface UserResponse {
@@ -290,25 +298,94 @@ export class ProteusAdapter extends BaseStorageAdapter {
     }
   }
 
-  // ProteusRecord operations - not yet implemented for proteus mode
-  async createProteusRecord(_params: RecordCreate): Promise<ProteusRecord> {
-    throw new NotSupportedError('createProteusRecord', 'proteus')
+  private mapToProteusRecord(data: Record<string, unknown>): ProteusRecord {
+    return {
+      id: data.id as string,
+      organization_id: data.organization_id as string,
+      primitive_type: data.primitive_type as ProteusRecord['primitive_type'],
+      record_type: data.record_type as string,
+      data: data.data as Record<string, unknown>,
+      module_data: (data.module_data as Record<string, Record<string, unknown>>) ?? {},
+      created_by_module: data.created_by_module as string,
+      modified_by_module: data.modified_by_module as string | null,
+      external_refs: (data.external_refs as ProteusRecord['external_refs']) ?? [],
+      visibility: data.visibility as ProteusRecord['visibility'],
+      status: data.status as ProteusRecord['status'],
+      created_at: new Date(data.created_at as string),
+      modified_at: new Date(data.modified_at as string),
+    }
   }
 
-  async getProteusRecord(_id: string): Promise<ProteusRecord | null> {
-    throw new NotSupportedError('getProteusRecord', 'proteus')
+  // ProteusRecord operations - HTTP fetch to Kernel API
+  async createProteusRecord(params: RecordCreate): Promise<ProteusRecord> {
+    const response = await this.fetch('/v1/proteus-records', {
+      method: 'POST',
+      body: JSON.stringify({
+        primitive_type: params.primitive_type,
+        record_type: params.record_type,
+        data: params.data,
+        visibility: params.visibility ?? 'module_only',
+        status: params.status ?? 'active',
+        external_refs: params.external_refs ?? [],
+      }),
+    })
+    const data = (await response.json()) as Record<string, unknown>
+    return this.mapToProteusRecord(data)
   }
 
-  async listProteusRecords(_params?: ProteusQueryParams): Promise<ProteusRecord[]> {
-    throw new NotSupportedError('listProteusRecords', 'proteus')
+  async getProteusRecord(id: string): Promise<ProteusRecord | null> {
+    try {
+      const response = await this.fetch(`/v1/proteus-records/${id}`)
+      const data = (await response.json()) as Record<string, unknown>
+      return this.mapToProteusRecord(data)
+    } catch (error) {
+      if ((error as { statusCode?: number }).statusCode === 404) {
+        return null
+      }
+      throw error
+    }
   }
 
-  async updateProteusRecord(_id: string, _update: RecordUpdate): Promise<ProteusRecord> {
-    throw new NotSupportedError('updateProteusRecord', 'proteus')
+  async listProteusRecords(params?: ProteusQueryParams): Promise<ProteusRecord[]> {
+    const query = new URLSearchParams()
+    if (params?.primitive_type) query.set('primitive_type', params.primitive_type)
+    if (params?.record_type) query.set('record_type', params.record_type)
+    if (params?.limit) query.set('limit', String(params.limit))
+    if (params?.offset) query.set('offset', String(params.offset))
+    if (params?.orderBy) query.set('order_by', params.orderBy)
+    if (params?.order) query.set('order', params.order)
+
+    // Handle where clause by adding data.* filters
+    if (params?.where) {
+      for (const [key, value] of Object.entries(params.where)) {
+        query.set(key, String(value))
+      }
+    }
+
+    const queryString = query.toString()
+    const path = queryString ? `/v1/proteus-records?${queryString}` : '/v1/proteus-records'
+    const response = await this.fetch(path)
+    const data = (await response.json()) as ProteusRecordsListResponse
+    return (data.records ?? []).map((r) => this.mapToProteusRecord(r))
   }
 
-  async deleteProteusRecord(_id: string): Promise<void> {
-    throw new NotSupportedError('deleteProteusRecord', 'proteus')
+  async updateProteusRecord(id: string, update: RecordUpdate): Promise<ProteusRecord> {
+    const body: Record<string, unknown> = {}
+    if (update.data !== undefined) body.data = update.data
+    if (update.module_data !== undefined) body.module_data = update.module_data
+    if (update.visibility !== undefined) body.visibility = update.visibility
+    if (update.status !== undefined) body.status = update.status
+
+    const response = await this.fetch(`/v1/proteus-records/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    })
+    const data = (await response.json()) as Record<string, unknown>
+    return this.mapToProteusRecord(data)
+  }
+
+  async deleteProteusRecord(id: string): Promise<void> {
+    await this.fetch(`/v1/proteus-records/${id}`, { method: 'DELETE' })
   }
 
   // Relationship operations - not yet implemented for proteus mode
