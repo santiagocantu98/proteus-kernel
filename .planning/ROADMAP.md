@@ -61,7 +61,11 @@ Plans:
   2. ProteusAdapter has HTTP fetch calls for all Relationship operations
   3. API errors are mapped to SDK error types (404 → NotFoundError, 401 → AuthError, etc.)
   4. Interface matches expected Kernel API contract
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 07-01-PLAN.md — ProteusRecord HTTP operations (create, get, list, update, delete)
+- [ ] 07-02-PLAN.md — Relationship HTTP operations (create, get, list, delete) + error mapping
+- [ ] 07-03-PLAN.md — Unit tests with mocked HTTP layer
 
 ---
 
@@ -78,7 +82,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 4. Developer Experience | 3/3 | ✓ Complete | 2026-02-08 |
 | 5. SQL Migrations | 2/2 | ✓ Complete | 2026-02-08 |
 | 6. StandaloneAdapter | 3/3 | ✓ Complete | 2026-02-08 |
-| 7. ProteusAdapter Interface | 0/? | ○ Not started | — |
+| 7. ProteusAdapter Interface | 0/3 | ○ Planned | — |
 
 ---
 *Created: 2026-02-06*
