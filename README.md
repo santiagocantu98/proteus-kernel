@@ -1,28 +1,42 @@
-# Proteus Kernel
+# Proteus Dev (formerly proteus-kernel)
 
-Open source kernel for the Proteus OS ecosystem.
+**Public repository** — Everything module developers need to build on Proteus OS.
 
-## What's Included
+> **Note:** This repo should be renamed to `proteus-dev` per CSYN-036.
+> See `RESTRUCTURE_PLAN.md` for migration steps.
 
-- **kernel/supabase/** - Database migrations and Supabase configuration
-- **sdk/typescript/** - TypeScript SDK for building modules (`@proteus/sdk`)
-- **docs/** - Documentation
+## What's Here
+
+```
+proteus-dev/
+├── packages/
+│   ├── sdk/              # @proteus/sdk — Core SDK (v0.2.0)
+│   ├── sdk-react/        # @proteus/sdk-react — React hooks
+│   ├── sdk-bridge/       # @proteus/sdk-bridge — iframe bridge
+│   ├── cli/              # create-proteus-module — Scaffolding
+│   ├── design-system/    # @proteus/design-system — UI components
+│   └── types/            # @proteus/types — Shared TypeScript types
+│
+├── kernel/
+│   └── supabase/         # Public DB schema (migrations)
+│
+├── templates/            # Module templates (blank, crud, dashboard)
+├── examples/             # Example modules
+└── docs/                 # Developer documentation
+```
+
+## Current State
+
+| Package | Status | npm |
+|---------|--------|-----|
+| `@proteus/sdk` | ✅ v0.2.0 (312 tests) | Not published yet |
+| `@proteus/sdk-react` | ⏳ Planned | — |
+| `@proteus/sdk-bridge` | ⏳ Planned | — |
+| `create-proteus-module` | ⏳ Planned | — |
+| `@proteus/design-system` | ⏳ Planned | — |
+| `@proteus/types` | ⏳ Planned | — |
 
 ## Quick Start
-
-### Self-Hosting the Kernel
-
-```bash
-# Install Supabase CLI
-npm install -g supabase
-
-# Start local Supabase
-cd kernel/supabase
-supabase start
-
-# Run migrations
-supabase db push
-```
 
 ### Using the SDK
 
@@ -31,25 +45,55 @@ npm install @proteus/sdk
 ```
 
 ```typescript
-import { ProteusClient } from '@proteus/sdk';
+import { ProteusSDK } from '@proteus/sdk';
 
-const client = new ProteusClient({
-  kernelUrl: 'http://localhost:54321', // Local Supabase
-  // or: 'https://your-project.supabase.co' for production
+// Standalone mode (your own Supabase)
+const sdk = new ProteusSDK({
+  mode: 'standalone',
+  supabaseUrl: 'https://your-project.supabase.co',
+  supabaseKey: 'your-anon-key'
+});
+
+// Proteus mode (marketplace, requires approval)
+const sdk = new ProteusSDK({
+  mode: 'proteus',
+  kernelUrl: 'https://api.proteus.com',
+  moduleToken: 'your-module-token'
 });
 
 // Create a record
-await client.records.create({
-  recordType: 'my_data_type',
-  ownerModule: 'my-module',
-  data: { foo: 'bar' }
+await sdk.records.create({
+  primitiveType: 'entity:person',
+  recordType: 'contact',
+  data: { name: 'John Doe', email: 'john@example.com' }
 });
 ```
 
+## What's NOT Here
+
+Private/internal code is in **proteus-platform**:
+- Kernel HTTP Server (Edge Functions)
+- Shell React SPA
+- Core modules (CRM, etc.)
+- Infrastructure configs
+
 ## Architecture
 
-See [TDR-005](../docs/decisions/005-kernel-schema-validation.md) and [TDR-006](../docs/decisions/006-module-architecture.md).
+See `proteus-OS/platform/` for all architecture decisions.
 
-## License
+Key documents:
+- `proteus-OS/platform/decisions/CSYN-036_REPO_STRATEGY.md` — Repo structure
+- `proteus-OS/platform/SDK_ARCHITECTURE_MASTER.md` — SDK design
+- `proteus-OS/platform/research/KERNEL_MASTER_PLAN.md` — Kernel plan
 
-MIT
+## Related Repos
+
+| Repo | Description | Visibility |
+|------|-------------|------------|
+| **proteus-dev** (this) | SDK, CLI, docs | Public |
+| **proteus-platform** | Core product | Private |
+| **proteus-OS** | Architecture, research | Private |
+
+---
+
+*Per CSYN-036: Repository Structure & Public/Private Strategy*
